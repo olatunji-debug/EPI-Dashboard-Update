@@ -29,13 +29,12 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 @keyframes pulse{0%,100%{box-shadow:0 0 0 3px #a0d7d130;}50%{box-shadow:0 0 0 7px #a0d7d118;}}
 .brand-title{font-size:17px;font-weight:800;color:var(--text);}
 .brand-sub{font-size:11px;color:var(--muted);margin-top:1px;}
-.top-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-.project-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-.badge-proj{background:transparent;border:1px solid var(--border);}
+.top-badges{display:flex;gap:8px;align-items:center;}
 .badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.03em;}
-.badge-gcc{background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44;}
-.badge-idrf{background:#f95f6222;color:#f95f62;border:1px solid #f95f6244;}
-.badge-live{background:#5fbfb822;color:#5fbfb8;border:1px solid #5fbfb844;}
+.badge-gcc{background:#1a2230;color:#c9c8ff;border:1px solid #5d68d8;box-shadow:inset 0 0 0 1px #ffffff08;}
+.badge-idrf{background:#271617;color:#ff8d7c;border:1px solid #d76555;box-shadow:inset 0 0 0 1px #ffffff08;}
+.badge-live{background:#15322c;color:#a8ece0;border:1px solid #4fb8a1;box-shadow:inset 0 0 0 1px #ffffff08;}
+.badge-banadir{background:#102733;color:#8fe2ff;border:1px solid #2e9fd1;box-shadow:inset 0 0 0 1px #ffffff08;}
 
 /* BREADCRUMB */
 .breadcrumb{padding:9px 28px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;
@@ -63,9 +62,9 @@ select:focus{outline:none;border-color:var(--accent);}
   transition:all .2s;letter-spacing:.02em;white-space:nowrap;}
 .pill:hover{border-color:var(--accent);color:var(--text);}
 .pill.active-all{background:#a0d7d122;border-color:var(--accent);color:var(--accent);}
-.pill.active-gcc{background:#a78bfa22;border-color:#a78bfa;color:#a78bfa;}
-.pill.active-idrf{background:#f95f6222;border-color:#f95f62;color:#f95f62;}
-.pill.active-proj{color:#07120f;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+.pill.active-gcc{background:#1a2230;border-color:#5d68d8;color:#c9c8ff;box-shadow:inset 0 0 0 1px #ffffff08;}
+.pill.active-idrf{background:#271617;border-color:#d76555;color:#ff8d7c;box-shadow:inset 0 0 0 1px #ffffff08;}
+.pill.active-banadir{background:#102733;border-color:#2e9fd1;color:#8fe2ff;box-shadow:inset 0 0 0 1px #ffffff08;}
 
 .btn-reset{background:transparent;border:1px solid var(--border);color:var(--muted);
   padding:7px 16px;border-radius:7px;font-size:12px;cursor:pointer;transition:all .2s;margin-bottom:0;}
@@ -203,13 +202,13 @@ tbody tr:hover{background:#1e2d45;}
     <div class="brand-pulse" style="background:#a0d7d1;box-shadow:0 0 0 3px #a0d7d130;"></div>
     <div>
       <div class="brand-title">Emergency Programme on Immunization (EPI) Analytics Dashboard</div>
-      <div class="brand-sub" id="brandSub">Ogow Health &nbsp;·&nbsp; Live EPI Analytics Dashboard</div>
+      <div class="brand-sub" id="brandMeta">Ogow Health &nbsp;·&nbsp; Loading period…</div>
     </div>
   </div>
   <div class="top-badges">
-    <div id="projectBadges" class="project-badges"></div>
+    <div id="projectBadges" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"></div>
     <span class="badge badge-live">⬤ LIVE FILTERS</span>
-    <span class="badge badge-live" id="liveStatus">LIVE SHEET · Pending</span>
+    <span class="badge badge-live" id="liveSheetBadge">LIVE SHEET · checking…</span>
   </div>
 </div>
 
@@ -225,7 +224,7 @@ tbody tr:hover{background:#1e2d45;}
   <div class="slicer-group">
     <label>Project</label>
     <div class="pill-slicer" id="pillProject">
-      <div class="pill active-all" data-val="All" onclick="setProjPill(this.dataset.val)">All</div>
+      <div class="pill active-all" data-val="All" onclick="setProjPill('All')">All</div>
     </div>
   </div>
 
@@ -251,10 +250,6 @@ tbody tr:hover{background:#1e2d45;}
     <label>Month</label>
     <select id="selMonth" onchange="applyFilters()">
       <option value="All">All Months</option>
-      <option value="0">Dec 2025</option>
-      <option value="1">Jan 2026</option>
-      <option value="2">Feb 2026</option>
-      <option value="3">Mar 2026</option>
     </select>
   </div>
   <button class="btn-reset" onclick="resetFilters()">↺ Reset</button>
@@ -281,13 +276,13 @@ tbody tr:hover{background:#1e2d45;}
     <div class="kpi-card kc">
       <div class="kpi-label">👶 Children Onboarded</div>
       <div class="kpi-val" id="kpi-child">—</div>
-      <div class="kpi-sub" id="kpi-child-sub">4-Month Cumulative</div>
+      <div class="kpi-sub" id="kpi-child-sub">Period Cumulative</div>
       <div class="kpi-bar"></div>
     </div>
     <div class="kpi-card kg">
       <div class="kpi-label">🤲 Caregivers Onboarded</div>
       <div class="kpi-val" id="kpi-carer">—</div>
-      <div class="kpi-sub" id="kpi-carer-sub">4-Month Cumulative</div>
+      <div class="kpi-sub" id="kpi-carer-sub">Period Cumulative</div>
       <div class="kpi-bar"></div>
     </div>
     <div class="kpi-card ku">
@@ -305,7 +300,7 @@ tbody tr:hover{background:#1e2d45;}
     <div class="kpi-card kr">
       <div class="kpi-label">📉 Overall Change</div>
       <div class="kpi-val" id="kpi-change">—</div>
-      <div class="kpi-sub" id="kpi-change-sub">Dec → Mar trend</div>
+      <div class="kpi-sub" id="kpi-change-sub">Latest vs previous month</div>
       <div class="kpi-bar"></div>
     </div>
     <div class="kpi-card kf">
@@ -430,7 +425,7 @@ tbody tr:hover{background:#1e2d45;}
         </div>
       </div>
       <div class="tbl-wrap">
-        <table>
+        <table id="mainFacilityTable">
           <thead>
             <tr>
               <th>Facility</th><th>Project</th><th>Region</th><th>District</th>
@@ -458,15 +453,15 @@ tbody tr:hover{background:#1e2d45;}
   <div id="dpTable"></div>
 </div>
 
-<div class="footer" id="footerText">© 2026 Ogow Health &nbsp;·&nbsp; EPI Analytics Dashboard &nbsp;·&nbsp; Live</div>
+<div class="footer" id="footerMeta">© 2026 Ogow Health &nbsp;·&nbsp; EPI Analytics Dashboard &nbsp;·&nbsp; V1</div>
 
 <script>
 // ════════════════════════════════════════════════════════════════
 // DATA
 // ════════════════════════════════════════════════════════════════
 let MONTHS = ['Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
-const RCOL   = {Mudug:'#ff7b7b',Bari:'#4ecdc4',Karkaar:'#ffe66d'};
-const PCOL   = {'GCC/CHIC':'#a78bfa','IDRF-PL':'#f95f62'};
+const RCOL   = {Mudug:'#ff7b7b',Bari:'#4ecdc4',Karkaar:'#ffe66d',Banadir:'#5fbfb8'};
+const PCOL   = {'GCC/CHIC':'#a78bfa','IDRF-PL':'#f95f62','GCC/CHIC - Banadir':'#5fbfb8'};
 
 let CHILDREN = [
   {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Balibusle Health Center',           v:[231,172,61,86]},
@@ -589,156 +584,8 @@ let USAGE = [
 ];
 
 // ════════════════════════════════════════════════════════════════
-// LIVE GOOGLE SHEET DATA LOADER
-// ════════════════════════════════════════════════════════════════
-const LIVE_DATA_URL = 'https://script.google.com/macros/s/AKfycbxOHPRUQw19PmUVoO-B1oD6yjfCacTygF4YoVIhroPBsW3wlXGs9qa6zTtSEpDaLBfC/exec';
-const PROJECT_COLOR_PALETTE = ['#a78bfa','#f95f62','#38bdf8','#f5c842','#34d399','#fb7185','#60a5fa','#f97316'];
-const REGION_COLOR_PALETTE  = ['#ff7b7b','#4ecdc4','#ffe66d','#60a5fa','#c084fc','#fb7185','#34d399'];
-
-function setLiveStatus(msg) {
-  const el = document.getElementById('liveStatus');
-  if (el) el.textContent = msg;
-}
-function escapeHtml(str){
-  return String(str).replace(/[&<>"']/g, function(s){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]; });
-}
-function hashCode(str){
-  str = String(str || '');
-  let h = 0;
-  for(let i=0;i<str.length;i++) h = ((h<<5)-h) + str.charCodeAt(i);
-  return h | 0;
-}
-function getAllRows(){
-  return [].concat(CHILDREN, CAREGIVERS, USAGE).filter(Boolean);
-}
-function uniqueValues(key, rows){
-  const vals = (rows || getAllRows()).map(r => r && r[key] != null ? String(r[key]).trim() : '').filter(Boolean);
-  return [...new Set(vals)].sort((a,b)=>a.localeCompare(b));
-}
-function getProjects(rows){ return uniqueValues('project', rows); }
-function getRegions(rows){ return uniqueValues('region', rows); }
-function getFacilities(rows){ return uniqueValues('facility', rows); }
-function monthSpanLabel(){
-  return MONTHS.length ? MONTHS[0] + ' – ' + MONTHS[MONTHS.length-1] : 'Live';
-}
-function shortMonth(m){
-  const bits = String(m).trim().split(/\s+/);
-  return bits.length ? bits[0].slice(0,3) : String(m);
-}
-function ensureProjectColors(projects){
-  const used = () => new Set(Object.values(PCOL));
-  (projects || getProjects()).forEach(function(p){
-    if(!PCOL[p]){
-      let color = PROJECT_COLOR_PALETTE.find(c => !used().has(c));
-      if(!color) color = PROJECT_COLOR_PALETTE[Math.abs(hashCode(p)) % PROJECT_COLOR_PALETTE.length];
-      PCOL[p] = color;
-    }
-    if (typeof MAP_PBDR !== 'undefined') MAP_PBDR[p] = PCOL[p];
-  });
-}
-function ensureRegionColors(regions){
-  const used = () => new Set(Object.values(RCOL));
-  (regions || getRegions()).forEach(function(r){
-    if(!RCOL[r]){
-      let color = REGION_COLOR_PALETTE.find(c => !used().has(c));
-      if(!color) color = REGION_COLOR_PALETTE[Math.abs(hashCode(r)) % REGION_COLOR_PALETTE.length];
-      RCOL[r] = color;
-    }
-    if (typeof MAP_RCOL !== 'undefined') MAP_RCOL[r] = RCOL[r];
-  });
-}
-function renderProjectBadges(){
-  const el = document.getElementById('projectBadges');
-  if (!el) return;
-  ensureProjectColors();
-  el.innerHTML = getProjects().map(function(p){
-    const c = PCOL[p];
-    return '<span class="badge badge-proj" style="background:'+c+'22;color:'+c+';border-color:'+c+'44;">'+escapeHtml(p)+'</span>';
-  }).join('');
-}
-function renderProjectPills(){
-  const el = document.getElementById('pillProject');
-  if (!el) return;
-  ensureProjectColors();
-  const items = ['<div class="pill'+(S.project==='All'?' active-all':'')+'" data-val="All" onclick="setProjPill(this.dataset.val)">All</div>'];
-  getProjects().forEach(function(p){
-    items.push('<div class="pill'+(S.project===p?' active-proj':'')+'" data-val="'+escapeHtml(p)+'" onclick="setProjPill(this.dataset.val)">'+escapeHtml(p)+'</div>');
-  });
-  el.innerHTML = items.join('');
-  styleProjectPills();
-}
-function styleProjectPills(){
-  document.querySelectorAll('#pillProject .pill').forEach(function(p){
-    const pv = p.dataset.val;
-    p.style.background = '';
-    p.style.borderColor = '';
-    p.style.color = '';
-    p.className = 'pill' + (pv === S.project ? (pv === 'All' ? ' active-all' : ' active-proj') : '');
-    if (pv !== 'All' && pv === S.project){
-      const c = PCOL[pv] || '#a0d7d1';
-      p.style.background = c;
-      p.style.borderColor = c;
-      p.style.color = '#07120f';
-    }
-  });
-}
-function renderMonthOptions(){
-  const el = document.getElementById('selMonth');
-  if (!el) return;
-  const prev = S.month || 'All';
-  el.innerHTML = '<option value="All">All Months</option>' + MONTHS.map(function(m,i){ return '<option value="'+i+'">'+escapeHtml(m)+'</option>'; }).join('');
-  el.value = (prev !== 'All' && Number(prev) < MONTHS.length) ? String(prev) : 'All';
-  S.month = el.value;
-  const headers = document.querySelectorAll('.tbl-wrap thead th');
-  MONTHS.forEach(function(m,i){ if (headers[4+i]) headers[4+i].textContent = m; });
-}
-function refreshDashboardChrome(updatedAt){
-  ensureProjectColors();
-  ensureRegionColors();
-  renderProjectBadges();
-  renderProjectPills();
-  renderMonthOptions();
-  const projects = getProjects();
-  const regions = getRegions();
-  const facilities = getFacilities();
-  const brand = document.getElementById('brandSub');
-  if (brand) brand.textContent = 'Ogow Health · ' + monthSpanLabel() + ' | ' + projects.length + ' Projects · ' + regions.length + ' Regions · ' + facilities.length + ' Facilities';
-  const footer = document.getElementById('footerText');
-  if (footer) footer.innerHTML = '© 2026 Ogow Health &nbsp;·&nbsp; EPI Analytics Dashboard &nbsp;·&nbsp; ' + projects.length + ' Projects &nbsp;·&nbsp; ' + regions.length + ' Regions &nbsp;·&nbsp; ' + facilities.length + ' Facilities &nbsp;·&nbsp; ' + monthSpanLabel() + ' &nbsp;·&nbsp; Live';
-  const live = document.getElementById('liveStatus');
-  if (live && updatedAt) live.title = 'Last updated ' + updatedAt;
-}
-
-async function loadLiveData() {
-  setLiveStatus('LIVE SHEET · Loading...');
-
-  const url = LIVE_DATA_URL + (LIVE_DATA_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
-  const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-  if (!res.ok) throw new Error('Failed to load live data: HTTP ' + res.status);
-
-  const data = await res.json();
-
-  if (Array.isArray(data.months) && data.months.length) MONTHS = data.months;
-  if (Array.isArray(data.children)) CHILDREN = data.children;
-  if (Array.isArray(data.caregivers)) CAREGIVERS = data.caregivers;
-  if (Array.isArray(data.usage)) USAGE = data.usage;
-  if (data.coords && typeof data.coords === 'object' && Object.keys(data.coords).length) FACILITY_COORDS = data.coords;
-
-  ensureProjectColors();
-  ensureRegionColors();
-  S = {project:'All',region:'All',district:'All',facility:'All',month:'All'};
-  refreshDashboardChrome(data.updatedAt || '');
-  cascadeSlicers();
-  updateBreadcrumb();
-  renderAll();
-
-  const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : 'Connected';
-  setLiveStatus('LIVE SHEET · ' + updated);
-}
-
-
-// ════════════════════════════════════════════════════════════════
 // STATE
+// ════════════════════════════════════════════════════════════════
 let S = {project:'All',region:'All',district:'All',facility:'All',month:'All'};
 let activeMetric = 'child';
 
@@ -766,7 +613,10 @@ function monthTotals(rows) {
 // ════════════════════════════════════════════════════════════════
 function setProjPill(val) {
   S.project = val;
-  styleProjectPills();
+  document.querySelectorAll('#pillProject .pill').forEach(p=>{
+    const pv = p.dataset.val;
+    p.className = 'pill' + (pv===val ? projectPillClass(val) : '');
+  });
   cascadeSlicers();
   renderAll();
   updateBreadcrumb();
@@ -846,7 +696,7 @@ function updateBreadcrumb() {
 }
 function drillUp(level) {
   if(level==='all')      { S.project=S.region=S.district=S.facility='All';
-    styleProjectPills();
+    document.querySelectorAll('#pillProject .pill').forEach(p=>{p.className='pill'+(p.dataset.val==='All'?' active-all':'');});
     ['selRegion','selDistrict','selFacility'].forEach(id=>document.getElementById(id).value='All'); }
   else if(level==='project'){ S.region=S.district=S.facility='All';
     ['selRegion','selDistrict','selFacility'].forEach(id=>document.getElementById(id).value='All'); }
@@ -902,20 +752,25 @@ function renderKPIs() {
   const activeFac = fu.filter(r=>mIdx!==null?r.v[mIdx]>0:r.v.some(v=>v>0)).length;
   const cTotals   = monthTotals(fc);
   const peak      = MONTHS[cTotals.indexOf(Math.max(...cTotals))];
-  const first     = fc.reduce((s,r)=>s+(r.v[0]||0),0), last=fc.reduce((s,r)=>s+(r.v[3]||0),0);
-  const chg       = first>0?Math.round((last-first)/first*100):0;
+  const latestIdx  = Math.max(0, (MONTHS||[]).length - 1);
+  const prevIdx    = latestIdx > 0 ? latestIdx - 1 : null;
+  const latestVal  = fc.reduce((s,r)=>s+((r.v[latestIdx])||0),0);
+  const prevVal    = prevIdx!==null ? fc.reduce((s,r)=>s+((r.v[prevIdx])||0),0) : 0;
+  const chg        = prevIdx!==null && prevVal>0 ? Math.round((latestVal-prevVal)/prevVal*100) : 0;
   const active    = fc.filter(r=>r.v.some(v=>v>0)).length;
 
   document.getElementById('kpi-child').textContent      = childTot.toLocaleString();
-  document.getElementById('kpi-child-sub').textContent  = mIdx!==null?MONTHS[mIdx]:'4-Month Cumulative';
+  document.getElementById('kpi-child-sub').textContent  = mIdx!==null?MONTHS[mIdx]:monthSpanLabel();
   document.getElementById('kpi-carer').textContent      = carerTot.toLocaleString();
-  document.getElementById('kpi-carer-sub').textContent  = mIdx!==null?MONTHS[mIdx]:'4-Month Cumulative';
+  document.getElementById('kpi-carer-sub').textContent  = mIdx!==null?MONTHS[mIdx]:monthSpanLabel();
   document.getElementById('kpi-usage').textContent      = avgUsage;
-  document.getElementById('kpi-usage-sub').textContent  = (mIdx!==null?MONTHS[mIdx]:'All Months')+` · ${activeFac} fac.`;
+  document.getElementById('kpi-usage-sub').textContent  = mIdx!==null ? `${MONTHS[mIdx]} · ${activeFac} fac.` : `${monthSpanShort()} · ${activeFac} fac.`;
   document.getElementById('kpi-peak').textContent       = peak;
   document.getElementById('kpi-peak-sub').textContent   = `${Math.max(...cTotals).toLocaleString()} children`;
-  document.getElementById('kpi-change').textContent     = `${chg>0?'+':''}${chg}%`;
-  document.getElementById('kpi-change-sub').textContent = mIdx!==null?MONTHS[mIdx]:'Dec → Mar (children)';
+  const kpiChangeEl = document.getElementById('kpi-change');
+  kpiChangeEl.textContent = `${chg>0?'+':''}${chg}%`;
+  kpiChangeEl.style.color = chg < 0 ? 'var(--red)' : 'var(--green)';
+  document.getElementById('kpi-change-sub').textContent = prevIdx!==null ? `${MONTHS[prevIdx]} → ${MONTHS[latestIdx]} (children)` : (MONTHS[latestIdx] || 'Latest month');
   document.getElementById('kpi-fac').textContent        = `${active}`;
   document.getElementById('kpi-fac-sub').textContent    = `of ${fc.length} facilities`;
 }
@@ -953,17 +808,14 @@ function renderTrend() {
 function renderDonut() {
   const mIdx = S.month==='All'?null:parseInt(S.month);
   const ds = getFiltered(activeMetric);
-  const regs = getRegions(ds);
+  const regs = getRegionsFromRows(ds);
   const vals = regs.map(r=>ds.filter(x=>x.region===r).reduce((s,x)=>s+getVal(x,mIdx),0));
-  const filtered = regs.map((r,i)=>({r:r,v:vals[i]})).filter(x=>x.v>0);
-  const labels = filtered.map(x=>x.r);
-  const values = filtered.map(x=>x.v);
-  const grand = values.reduce((a,b)=>a+b,0);
+  const grand = vals.reduce((a,b)=>a+b,0);
   document.getElementById('donutTitle').textContent='🍩 Regional Share — '+(activeMetric==='usage'?'Avg Days/Fac':metricLabel());
-  if(!labels.length){ Plotly.purge('chartDonut'); return; }
+  if(!regs.length){ Plotly.purge('chartDonut'); return; }
   Plotly.react('chartDonut',[{
-    labels:labels, values:values, type:'pie', hole:0.56,
-    marker:{colors:labels.map(r=>RCOL[r]),line:{color:'#0b0f18',width:3}},
+    labels:regs, values:vals, type:'pie', hole:0.56,
+    marker:{colors:regs.map(r=>RCOL[r]||'#a0d7d1'),line:{color:'#0b0f18',width:3}},
     textfont:{color:'#0b0f18',size:11,weight:'bold'},
     hovertemplate:'<b>%{label}</b><br>%{value:,}<br>%{percent}<extra></extra>',
     textinfo:'percent',
@@ -987,15 +839,16 @@ function renderStack() {
   const mIdx = S.month==='All'?null:parseInt(S.month);
   const ds=getFiltered(activeMetric);
   const xs=mIdx!==null?[MONTHS[mIdx]]:MONTHS;
-  const regs=getRegions(ds);
+  const regs=getRegionsFromRows(ds);
   const traces=regs.map(reg=>{
     const rows=ds.filter(r=>r.region===reg);
     const ys=xs.map((_,i)=>{const mi=mIdx!==null?mIdx:i; return rows.reduce((s,r)=>s+(r.v[mi]||0),0);});
-    return {x:xs,y:ys,name:reg,type:'bar',marker:{color:RCOL[reg],opacity:.88},
+    return {x:xs,y:ys,name:reg,type:'bar',marker:{color:RCOL[reg]||'#a0d7d1',opacity:.88},
       text:ys.map(v=>v>40?v.toLocaleString():''),textposition:'inside',textfont:{color:'#0b0f18',size:9,weight:'bold'},
       hovertemplate:`<b>${reg}</b><br>%{x}: %{y:,}<extra></extra>`};
   });
   document.getElementById('stackTitle').textContent = `📊 Regional Breakdown — ${metricLabel()}`;
+  if(!traces.length){ Plotly.purge('chartStack'); return; }
   Plotly.react('chartStack',traces,{...PL,barmode:'stack',showlegend:true,
     yaxis:{...PL.yaxis,title:{text:metricLabel(),font:{color:'#7a8fb5',size:11}}},
     margin:{t:10,b:35,l:55,r:16}
@@ -1012,8 +865,9 @@ function renderStack() {
 // USAGE CHART — Avg Days / Facility (always usage data)
 // ════════════════════════════════════════════════════════════════
 function renderUsage() {
-  const projs=getProjects(USAGE);
+  const projs=getProjectsFromRows(USAGE);
   const traces=projs.map(proj=>{
+    // Respect all active filters including project pill
     if(S.project!=='All' && S.project!==proj) return null;
     const rows=USAGE.filter(r=>
       r.project===proj &&
@@ -1023,15 +877,15 @@ function renderUsage() {
     );
     if(!rows.length) return null;
     const ys=MONTHS.map((_,mi)=>{
+      // Avg Days / Facility: sum of usage days ÷ number of ACTIVE facilities (usage>0)
       const activeRows=rows.filter(r=>r.v[mi]>0);
       if(!activeRows.length) return 0;
       const total=activeRows.reduce((a,b)=>a+(b.v[mi]||0),0);
       return parseFloat((total/activeRows.length).toFixed(1));
     });
-    const c = PCOL[proj] || '#a0d7d1';
     return {x:MONTHS,y:ys,name:proj,type:'scatter',mode:'lines+markers',
-      line:{color:c,width:2.5},marker:{size:8,color:c,line:{color:'#0b0f18',width:2}},
-      fill:'tozeroy',fillcolor:c+'18',
+      line:{color:PCOL[proj],width:2.5},marker:{size:8,color:PCOL[proj],line:{color:'#0b0f18',width:2}},
+      fill:'tozeroy',fillcolor:PCOL[proj]+'18',
       hovertemplate:`<b>${proj}</b><br>%{x}: %{y} avg days/facility<extra></extra>`};
   }).filter(Boolean);
   if(!traces.length){Plotly.purge('chartUsage');return;}
@@ -1047,13 +901,12 @@ function renderUsage() {
 function renderProject() {
   const mIdx = S.month==='All'?null:parseInt(S.month);
   const ds=getFiltered(activeMetric);
-  const projs=getProjects(ds);
+  const projs=getProjectsFromRows(ds);
   const xs=mIdx!==null?[MONTHS[mIdx]]:MONTHS;
   const traces=projs.map(proj=>{
     const rows=ds.filter(r=>r.project===proj);
     const ys=xs.map((_,i)=>{const mi=mIdx!==null?mIdx:i; return rows.reduce((s,r)=>s+(r.v[mi]||0),0);});
-    const c = PCOL[proj] || '#a0d7d1';
-    return {x:xs,y:ys,name:proj,type:'bar',marker:{color:c,opacity:.88},
+    return {x:xs,y:ys,name:proj,type:'bar',marker:{color:PCOL[proj],opacity:.88},
       text:ys.map(v=>v>20?v.toLocaleString():''),textposition:'inside',textfont:{color:'#e8f0fe',size:9,weight:'bold'},
       hovertemplate:`<b>${proj}</b><br>%{x}: %{y:,}<extra></extra>`};
   });
@@ -1074,13 +927,13 @@ function renderProject() {
 // ════════════════════════════════════════════════════════════════
 function renderMoM() {
   const ds=getFiltered(activeMetric);
-  const grpKey = S.region!=='All' ? 'project' : 'region';
-  const groups = grpKey==='project' ? getProjects(ds) : getRegions(ds);
-  const periods = MONTHS.slice(0,-1).map((m,i)=>`${shortMonth(m)}→${shortMonth(MONTHS[i+1])}`);
+  const grpKey = S.region!=='All'?'project':'region';
+  const groups = grpKey==='project' ? getProjectsFromRows(ds) : getRegionsFromRows(ds);
+  const periods=(MONTHS||[]).slice(0,-1).map((m,i)=>`${m.split(' ')[0]}→${(MONTHS[i+1]||'').split(' ')[0]}`);
   const traces=groups.map(g=>{
     const rows=ds.filter(r=>r[grpKey]===g);
     const tots=MONTHS.map((_,i)=>rows.reduce((s,r)=>s+(r.v[i]||0),0));
-    const mom=MONTHS.slice(0,-1).map((_,i)=>tots[i]>0?Math.round((tots[i+1]-tots[i])/tots[i]*100):0);
+    const mom=tots.slice(0,-1).map((v,i)=>v>0?Math.round((tots[i+1]-v)/v*100):0);
     return {x:periods,y:mom,name:g,type:'bar',
       marker:{color:mom.map(v=>v>=0?'#5fbfb8':'#f95f62'),opacity:.88},
       text:mom.map(v=>`${v>0?'+':''}${v}%`),
@@ -1108,7 +961,7 @@ function renderMoM() {
     },
     margin:{t:52,b:42,l:55,r:42},
     uniformtext:{mode:false},
-    shapes:[{type:'line',x0:-0.5,x1:Math.max(0,periods.length-0.5),y0:0,y1:0,line:{color:'#7a8fb5',width:1,dash:'dot'}}]
+    shapes:[{type:'line',x0:-0.5,x1:Math.max(periods.length-0.5,0.5),y0:0,y1:0,line:{color:'#7a8fb5',width:1,dash:'dot'}}]
   },PC);
 }
 
@@ -1205,60 +1058,10 @@ function renderHeatmap() {
 // TABLE
 // ════════════════════════════════════════════════════════════════
 function sparkSVG(vals) {
-  const clean=(vals||[]).map(v=>Number(v)||0);
-  const arr=clean.length?clean:[0,0];
-  const w=55,h=20,pad=2,max=Math.max(...arr,1);
-  const step=arr.length>1?(w-2*pad)/(arr.length-1):0;
-  const pts=arr.map((v,i)=>{
-    const x=pad+i*step;
-    const y=h-pad-(v/max)*(h-2*pad);
-    return `${x},${y}`;
-  }).join(' ');
-  const first=arr[0]||0, last=arr[arr.length-1]||0;
-  const col=last>first?'#5fbfb8':last<first?'#f95f62':'#f5c842';
-  const lastPt=pts.split(' ').pop().split(',');
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="2.2" fill="${col}"/></svg>`;
-}
-function getTrendInfo(vals){
-  const clean=(vals||[]).map(v=>Number(v)||0);
-  let lastActive=-1;
-  for(let i=clean.length-1;i>=0;i--){
-    if(clean[i]>0){ lastActive=i; break; }
-  }
-  if(lastActive<0){
-    return {
-      values: clean.length ? clean : [0],
-      trendMonths: clean.length ? MONTHS.slice(0, clean.length) : MONTHS.slice(0,1),
-      lastActiveIndex: -1
-    };
-  }
-  return {
-    values: clean.slice(0,lastActive+1),
-    trendMonths: MONTHS.slice(0,lastActive+1),
-    lastActiveIndex: lastActive
-  };
-}
-function getLatestDeltaInfo(vals){
-  const info=getTrendInfo(vals);
-  const arr=info.values||[];
-  if(arr.length<2){
-    return { value:null, text:'—', cls:'fl', title:'Need at least two months with data' };
-  }
-  const lastIdx=arr.length-1;
-  const prev=Number(arr[lastIdx-1])||0;
-  const curr=Number(arr[lastIdx])||0;
-  const prevMonth=info.trendMonths[lastIdx-1]||'Previous month';
-  const currMonth=info.trendMonths[lastIdx]||'Latest month';
-  if(prev<=0){
-    return { value:null, text:'—', cls:'fl', title:`${currMonth} vs ${prevMonth}: previous month is zero` };
-  }
-  const value=Math.round(((curr-prev)/prev)*100);
-  return {
-    value,
-    text:`${value>0?'+':''}${value}%`,
-    cls:value>0?'up':value<0?'dn':'fl',
-    title:`${currMonth} vs ${prevMonth}`
-  };
+  const w=55,h=20,pad=2,max=Math.max(...vals,1);
+  const pts=vals.map((v,i)=>{const x=pad+i*(w-2*pad)/(vals.length-1);const y=h-pad-(v/max)*(h-2*pad);return `${x},${y}`;}).join(' ');
+  const col=vals[vals.length-1]>=vals[0]?'#5fbfb8':'#f95f62';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="2.2" fill="${col}"/></svg>`;
 }
 function renderTable() {
   const mIdx=S.month==='All'?null:parseInt(S.month);
@@ -1268,47 +1071,48 @@ function renderTable() {
   const elC=document.getElementById('tblColCarer');  if(elC)  elC.textContent=tableMetric==='child'?'Caregivers':'Children';
   const fc=getFiltered('child'), fg=getFiltered('carer'), fu=getFiltered('usage');
   const rows=[...fc].map(r=>{
-    const cg=fg.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
-    const ug=fu.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
+    const cg=fg.find(x=>x.facility===r.facility)||{v:emptyMonthArray()};
+    const ug=fu.find(x=>x.facility===r.facility)||{v:emptyMonthArray()};
     const childTotal=getVal(r,mIdx), carerTotal=getVal(cg,mIdx);
+    // Avg Days / Facility: for all-months = sum ÷ active months count; for single month = that month's value
     const usageAvg = (()=>{
-      if(mIdx!==null) return (Number(ug.v[mIdx])||0).toFixed(1);
-      const nums=(ug.v||[]).map(v=>Number(v)||0);
-      const am=nums.filter(v=>v>0).length;
-      const tot=nums.reduce((a,b)=>a+b,0);
+      if(mIdx!==null) return (ug.v[mIdx]||0).toFixed(1);
+      const am = ug.v.filter(v=>v>0).length;
+      const tot = ug.v.reduce((a,b)=>a+(b||0),0);
       return am>0 ? (tot/am).toFixed(1) : '0.0';
     })();
-    const metricRow=tableMetric==='carer'?cg:r;
-    const trendInfo=getTrendInfo(metricRow.v||[]);
-    const deltaInfo=getLatestDeltaInfo(metricRow.v||[]);
-    return {
-      ...r,
-      childTotal,
-      carerTotal,
-      usageAvg,
-      trendInfo,
-      deltaInfo,
-      metricVals:(metricRow.v||[]).map(v=>Number(v)||0)
-    };
+    const latestIdx = Math.max(0, (MONTHS||[]).length - 1);
+    const prevIdx = latestIdx > 0 ? latestIdx - 1 : null;
+    const latestVal = r.v[latestIdx]||0;
+    const prevVal = prevIdx!==null ? (r.v[prevIdx]||0) : 0;
+    const chg = prevIdx!==null && prevVal>0 ? Math.round((latestVal-prevVal)/prevVal*100) : 0;
+    const carerLatest = cg.v[latestIdx]||0;
+    const carerPrev = prevIdx!==null ? (cg.v[prevIdx]||0) : 0;
+    const carerChg = prevIdx!==null && carerPrev>0 ? Math.round((carerLatest-carerPrev)/carerPrev*100) : 0;
+    return {...r,childTotal,carerTotal,usageAvg,chg,carerChg};
   }).sort((a,b)=>tableMetric==='carer'?b.carerTotal-a.carerTotal:b.childTotal-a.childTotal);
   const pcls={'GCC/CHIC':'tag tag-gcc','IDRF-PL':'tag tag-idrf'};
-  const allVols=rows.map(x=>x.childTotal+x.carerTotal);
-  const maxVol=Math.max(...allVols,1);
   document.getElementById('tableBody').innerHTML=rows.map(r=>{
-    const activeRowVals=r.metricVals;
+    const cls=r.chg>0?'up':r.chg<0?'dn':'fl';
+    const activeRow=tableMetric==='carer'?(fg.find(x=>x.facility===r.facility)||{v:emptyMonthArray()}):r;
     const vals=mIdx!==null
-      ? MONTHS.map((_,i)=> i===mIdx ? `<td>${(activeRowVals[i]||0).toLocaleString()}</td>` : '<td>—</td>').join('')
-      : activeRowVals.map(v=>`<td>${(v||0).toLocaleString()}</td>`).join('');
-    const escapedFac = encodeURIComponent(String(r.facility));
+      ? MONTHS.map((_,i)=>`<td>${i===mIdx ? ((activeRow.v[mIdx]||0).toLocaleString()) : '—'}</td>`).join('')
+      : activeRow.v.map(v=>`<td>${(v||0).toLocaleString()}</td>`).join('');
+    // Escape single quotes in facility name
+    const escapedFac = r.facility.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    // Service volume = children + caregivers for color coding
     const serviceVol = r.childTotal + r.carerTotal;
+    const allVols = rows.map(x=>x.childTotal+x.carerTotal);
+    const maxVol = Math.max(...allVols,1);
     const ratio = serviceVol/maxVol;
+    // Green=highest, Orange=mid, Red=lowest
     const rowAccent = ratio>0.6?'#5fbfb8':ratio>0.25?'#f5c842':'#f95f62';
     const primVal=tableMetric==='carer'?r.carerTotal:r.childTotal;
     const secVal=tableMetric==='carer'?r.childTotal:r.carerTotal;
-    const trendTitle = r.trendInfo.trendMonths && r.trendInfo.trendMonths.length
-      ? `Trend: ${r.trendInfo.trendMonths.join(' → ')}`
-      : 'Trend unavailable';
-    return `<tr onclick="drillFromTable(decodeURIComponent('${escapedFac}'))" style="cursor:pointer;border-left:3px solid ${rowAccent};">
+    const dltChg=tableMetric==='carer'?r.carerChg:r.chg;
+    const dltCls=dltChg>0?'up':dltChg<0?'dn':'fl';
+    const spkVals=tableMetric==='carer'?(fg.find(x=>x.facility===r.facility)||{v:emptyMonthArray()}).v.map(v=>v||0):r.v.map(v=>v||0);
+    return `<tr onclick="drillFromTable('${escapedFac}')" style="cursor:pointer;border-left:3px solid ${rowAccent};">
       <td style="color:${rowAccent};font-weight:600;">${r.facility}</td>
       <td><span class="${pcls[r.project]||'tag'}">${r.project}</span></td>
       <td style="color:${RCOL[r.region]}">${r.region}</td>
@@ -1317,8 +1121,8 @@ function renderTable() {
       <td style="font-weight:900;color:${tableMetric==='child'?'#a0d7d1':'#5fbfb8'}">${primVal.toLocaleString()}</td>
       <td style="color:${tableMetric==='carer'?'#a0d7d1':'#5fbfb8'}">${secVal.toLocaleString()}</td>
       <td style="color:#f5c842">${r.usageAvg}</td>
-      <td title="${trendTitle}"><div class="spark-cell">${sparkSVG(r.trendInfo.values)}</div></td>
-      <td class="${r.deltaInfo.cls}" title="${r.deltaInfo.title}">${r.deltaInfo.text}</td>
+      <td><div class="spark-cell">${sparkSVG(spkVals)}</div></td>
+      <td class="${dltCls}">${dltChg>0?'+':''}${dltChg}%</td>
     </tr>`;
   }).join('');
 }
@@ -1368,7 +1172,7 @@ function showDrillPanel(type, name) {
   const grand_c=cT.reduce((a,b)=>a+b,0), grand_g=gT.reduce((a,b)=>a+b,0);
   const uNums=uAvg.map(Number).filter(v=>v>0);
   const avgU=uNums.length?(uNums.reduce((a,b)=>a+b,0)/uNums.length).toFixed(1):'0.0';
-  const chg_c=cT[0]>0?Math.round((cT[3]-cT[0])/cT[0]*100):0;
+  const latestIdxDrill=Math.max(0,(MONTHS||[]).length-1), prevIdxDrill=latestIdxDrill>0?latestIdxDrill-1:null; const prevDrill=prevIdxDrill!==null?cT[prevIdxDrill]:0; const chg_c=prevIdxDrill!==null&&prevDrill>0?Math.round((cT[latestIdxDrill]-prevDrill)/prevDrill*100):0;
   document.getElementById('dpKpis').innerHTML=`
     <div class="dp-kpi"><div class="lbl">👶 Children</div><div class="val" style="color:#a0d7d1">${grand_c.toLocaleString()}</div></div>
     <div class="dp-kpi"><div class="lbl">🤲 Caregivers</div><div class="val" style="color:#5fbfb8">${grand_g.toLocaleString()}</div></div>
@@ -1400,10 +1204,10 @@ function showDrillPanel(type, name) {
     const fRows=[...rows_c].sort((a,b)=>b.v.reduce((s,v)=>s+v,0)-a.v.reduce((s,v)=>s+v,0));
     document.getElementById('dpTable').innerHTML=`
       <div style="font-size:11px;font-weight:700;color:#7a8fb5;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Facility Breakdown — Click row for details</div>
-      <table><thead><tr><th>Facility</th><th>Dec</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Total</th><th>Avg Days/Fac</th></tr></thead>
+      <table><thead><tr><th>Facility</th>${MONTHS.map(m=>`<th>${m}</th>`).join('')}<th>Total</th><th>Avg Days/Fac</th></tr></thead>
       <tbody>${fRows.map(r=>{
         const t=r.v.reduce((a,b)=>a+b,0);
-        const ug=rows_u.find(x=>x.facility===r.facility)||{v:[0,0,0,0]};
+        const ug=rows_u.find(x=>x.facility===r.facility)||{v:emptyMonthArray()};
         const _am=ug.v.filter(v=>v>0).length;
         const uavg=_am>0?(ug.v.reduce((a,b)=>a+(b||0),0)/_am).toFixed(1):'0.0';
         const ef=r.facility.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -1437,48 +1241,33 @@ function closeDrill(){document.getElementById('drillPanel').style.display='none'
 // ════════════════════════════════════════════════════════════════
 function buildExportRows() {
   const mIdx=S.month==='All'?null:parseInt(S.month);
-  const tableMetric=activeMetric==='usage'?'child':activeMetric;
-  const metricLabel=tableMetric==='child'?'Children':'Caregivers';
   const fc=getFiltered('child'), fg=getFiltered('carer'), fu=getFiltered('usage');
+  const latestIdx=Math.max(0,(MONTHS||[]).length-1);
+  const prevIdx=latestIdx>0?latestIdx-1:null;
   return fc.map(r=>{
-    const cg=fg.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
-    const ug=fu.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
+    const cg=fg.find(x=>x.facility===r.facility)||{v:emptyMonthArray()};
+    const ug=fu.find(x=>x.facility===r.facility)||{v:emptyMonthArray()};
     const childTotal=getVal(r,mIdx), carerTotal=getVal(cg,mIdx);
     const usageAvg=(()=>{
-      if(mIdx!==null) return (Number(ug.v[mIdx])||0).toFixed(1);
-      const nums=(ug.v||[]).map(v=>Number(v)||0);
-      const am=nums.filter(v=>v>0).length;
-      const tot=nums.reduce((a,b)=>a+b,0);
+      if(mIdx!==null) return (ug.v[mIdx]||0).toFixed(1);
+      const am=ug.v.filter(v=>v>0).length; const tot=ug.v.reduce((a,b)=>a+(b||0),0);
       return am>0?(tot/am).toFixed(1):'0.0';
     })();
-    const metricVals=(tableMetric==='carer'?cg.v:r.v).map(v=>Number(v)||0);
-    const trendInfo=getTrendInfo(metricVals);
-    const deltaInfo=getLatestDeltaInfo(metricVals);
-    const base={
-      Project:r.project,
-      Region:r.region,
-      District:r.district,
-      Facility:r.facility,
-      'Total Children':childTotal,
-      'Total Caregivers':carerTotal,
-      'Avg Days/Fac':usageAvg,
-      'Trend Metric':metricLabel,
-      'Trend Months':(trendInfo.trendMonths||[]).join(' | '),
-      'Trend Values':(trendInfo.values||[]).join(' | ')
-    };
-    base['Latest Δ% (' + deltaInfo.title + ')']=deltaInfo.text;
+    const latestVal=r.v[latestIdx]||0, prevVal=prevIdx!==null?(r.v[prevIdx]||0):0;
+    const chg=prevIdx!==null&&prevVal>0?Math.round((latestVal-prevVal)/prevVal*100):0;
+    const proj=r.project, region=r.region, district=r.district, facility=r.facility;
     if(mIdx!==null) {
-      base[MONTHS[mIdx]+' Children']=Number(r.v[mIdx])||0;
-      base[MONTHS[mIdx]+' Caregivers']=Number(cg.v[mIdx])||0;
-      base[MONTHS[mIdx]+' Avg Days/Fac']=Number(ug.v[mIdx])||0;
-      return base;
+      return {Project:proj,Region:region,District:district,Facility:facility,[MONTHS[mIdx]+' Children']:r.v[mIdx]||0,[MONTHS[mIdx]+' Caregivers']:cg.v[mIdx]||0,'Avg Days/Fac':usageAvg,'Δ% Latest vs Previous':chg+'%'};
     }
-    MONTHS.forEach((m,i)=>{
-      base[m+' Children']=Number(r.v[i])||0;
-      base[m+' Caregivers']=Number(cg.v[i])||0;
-      base[m+' Avg Days/Fac']=Number(ug.v[i])||0;
-    });
-    return base;
+    const out={Project:proj,Region:region,District:district,Facility:facility};
+    MONTHS.forEach((m,i)=>{ out[m+' Children']=r.v[i]||0; });
+    out['Total Children']=childTotal;
+    MONTHS.forEach((m,i)=>{ out[m+' Caregivers']=cg.v[i]||0; });
+    out['Total Caregivers']=carerTotal;
+    MONTHS.forEach((m,i)=>{ out[m+' Avg Days/Fac']=ug.v[i]||0; });
+    out['Overall Avg Days/Fac']=usageAvg;
+    out['Δ% Latest vs Previous']=chg+'%';
+    return out;
   });
 }
 
@@ -1523,43 +1312,70 @@ function exportExcel() {
 // ════════════════════════════════════════════════════════════════
 let FACILITY_COORDS = {
   'Balibusle Health Center': [6.7654, 47.4596],
-  'Beyr Health Center': [6.7874, 47.4376],
-  'Harfo Hospital': [6.7654, 47.4156],
-  'Saalama Health Center': [6.7434, 47.4376],
+  'Beyr Health center': [6.7874, 47.4376],
   'Bursalah Health Center': [8.0022, 47.9951],
-  'Shaafici Health Center': [8.0022, 47.9511],
-  'Ceeldahir Health Center': [10.521, 50.0661],
-  'Armo Health Center': [10.521, 50.0221],
+  'Ceeldahir health center': [10.521, 50.0661],
   'Dharoor Health Center': [10.2714, 50.2589],
+  'Dr.Yasin health center': [9.499, 49.1171],
+  'Harfo hospital': [6.7654, 47.4156],
   'Iskushuban District Hospital': [10.29232, 50.2437],
-  'Iskushuban Health Center': [10.28433, 50.2191],
+  'Iskushuban health center': [10.28433, 50.2191],
+  'kaambo health center': [9.51193, 49.1129],
+  'kobdhexaad health center': [9.8204, 49.522],
+  'Qardho general hospital': [9.51992, 49.1019],
+  'Rako referral hospital': [9.3044, 49.2983],
+  'Saalama health center': [6.7434, 47.4376],
+  'Shaafici Health center': [8.0022, 47.9511],
+  'Shaxda health center': [9.51992, 49.0883],
+  'Sheerbi haelth center': [9.51193, 49.0773],
   'Timirshe Health Center': [10.25847, 50.2191],
-  'Xariiro Health Center': [10.25048, 50.2437],
-  'Kobdhexaad Health Center': [9.8204, 49.522],
-  'Dr.Yasin Health Center': [9.499, 49.1171],
-  'Kaambo Health Center': [9.51193, 49.1129],
-  'Qardho General Hospital': [9.51992, 49.1019],
-  'Shaxda Health Center': [9.51992, 49.0883],
-  'Sheerbi Health Center': [9.51193, 49.0773],
-  'Xidda Health Center': [9.499, 49.0731],
-  'Yako Health Center': [9.48607, 49.0773],
-  'Gaan Libah Health Center': [9.47808, 49.0883],
-  'Shimbiraale Health Center': [9.47808, 49.1019],
-  'Xingood Health Center': [9.48607, 49.1129],
-  'Rako Referral Hospital': [9.3044, 49.2983],
   'Waaciye District Hospital': [9.2178, 49.618],
-  'Waaciye Health Center': [9.2178, 49.574],
+  'Waaciye health center': [9.2178, 49.574],
+  'Xariiro health center': [10.25048, 50.2437],
+  'Xidda Health Center': [9.499, 49.0731],
+  'Yako health center': [9.48607, 49.0773],
+  'Armo Health Center': [10.521, 50.0221],
   'Beldaaje Health Center': [11.2836, 49.2056],
-  'Central Ugasyasin Health Center': [11.3056, 49.1836],
-  'Horseed Health Center': [11.2836, 49.1616],
-  'Shabeele Health Center': [11.2616, 49.1836],
-  'Ufain Health Center': [9.8204, 49.522],
   'Cawaale Health Center': [7.9986, 48.0132],
+  'Central Ugasyasin Health Center': [11.3056, 49.1836],
+  'Gaan Libah Health Center': [9.47808, 49.0883],
   'Galdogob Hospital': [7.9986, 47.9692],
   'Galkayo Central Health Center': [6.7654, 47.4596],
   'Garsoor Health Center': [6.78445, 47.4266],
-  'Horumar Health Center': [6.74635, 47.4266]
+  'Horseed Health Center': [11.2836, 49.1616],
+  'Horumar Health Center': [6.74635, 47.4266],
+  'Shabeele Health Center': [11.2616, 49.1836],
+  'Shimbiraale Health Center': [9.47808, 49.1019],
+  'Ufain Health Center': [9.8204, 49.522],
+  'Xingood Health Center': [9.48607, 49.1129],
+  'Kalkaal Health Center': [2.06667, 45.2667],
+  'Daywiil Health Center': [2.05929, 45.27164],
+  'Hamar Jabjab District Hospital': [2.03333, 45.33333],
+  'Fiyasko Health Center': [2.02611, 45.24194],
+  '77 Health Center': [2.06249, 45.27444],
+  'Cawiye Health Center': [2.06987, 45.2695],
+  'Dhagax Tuur Health Center': [2.02244, 45.27328],
+  'Hawo-Tako2 Health Center': [2.06357, 45.2691],
+  'Saqaaudiin Health Center': [2.04764, 45.35],
+  'Bandar Wanag Health Center': [2.08438, 45.39],
+  'Wajeer Health Center': [2.05097, 45.36799],
+  'Saciid Roraye Health Center': [2.02564, 45.27608],
+  'Waxarcade Health Center': [2.08758, 45.3928],
+  'Wiil-Waal Health Center': [2.04081, 45.3425],
+  'Kurdamac Health Center': [2.05619, 45.27404],
+  'Gubadley Health Center': [5.04917, 45.93889],
+  'Dharkenley Health Center': [2.01934, 45.27568],
+  'Jungal Health Center': [2.05686, 45.34492],
+  'Hantiwadag Health Center': [2.03711, 45.34375],
+  'Al-Shifa Health Center': [2.0371, 45.3438],
+  'Nageyle Health Center': [2.05417, 45.37079]
 };
+
+function _normFacilityKey(s){ return String(s||'').toLowerCase().replace(/[–‑]/g,'-').replace(/\s+/g,' ').trim(); }
+let _facilityCoordAlias = {};
+function refreshFacilityCoordAlias(){ const m={}; Object.keys(FACILITY_COORDS||{}).forEach(k=>m[_normFacilityKey(k)] = k); _facilityCoordAlias = m; }
+function getFacilityCoords(name){ return FACILITY_COORDS[name] || FACILITY_COORDS[_facilityCoordAlias[_normFacilityKey(name)]] || null; }
+refreshFacilityCoordAlias();
 
 // ════════════════════════════════════════════════════════════════
 // MAP STATE
@@ -1569,8 +1385,8 @@ var _mapMarkers  = [];
 var _mapLegend   = null;
 var _mapInited   = false;
 
-var MAP_RCOL = { Mudug:'#ff7b7b', Bari:'#4ecdc4', Karkaar:'#ffe66d', Banadir:'#60a5fa' };
-var MAP_PBDR = { 'GCC/CHIC':'#a78bfa', 'IDRF-PL':'#f95f62', 'GCC/CHIC - Banadir':'#38bdf8' };
+var MAP_RCOL = { Mudug:'#ff7b7b', Bari:'#4ecdc4', Karkaar:'#ffe66d' };
+var MAP_PBDR = { 'GCC/CHIC':'#a78bfa', 'IDRF-PL':'#f95f62' };
 
 function _initLeafletStyles() {
   if (document.getElementById('_leaflet_dark_css')) return;
@@ -1626,7 +1442,7 @@ function renderMap() {
     var r = fc[i];
     var cg = null;
     for (var j=0; j<fg.length; j++) { if (fg[j].facility===r.facility){ cg=fg[j]; break; } }
-    if (!cg) cg = {v:[0,0,0,0]};
+    if (!cg) cg = {v:emptyMonthArray()};
     var childTot  = getVal(r, mIdx);
     var carerTot  = getVal(cg, mIdx);
     var svcVol    = childTot + carerTot;
@@ -1652,7 +1468,7 @@ function renderMap() {
     var radius = 7 + (d.svcVol/maxVol)*33;
     var fill   = MAP_RCOL[d.region]  || '#a0d7d1';
     var border = MAP_PBDR[d.project] || '#ffffff';
-    var mLabel = mIdx!==null ? MONTHS[mIdx] : 'Dec 2025 – Mar 2026';
+    var mLabel = mIdx!==null ? MONTHS[mIdx] : monthRangeLabel();
 
     (function(d, radius, fill, border, mLabel){
       var circle = L.circleMarker(d.coords, {
@@ -1708,11 +1524,8 @@ function renderMap() {
         (MAP_RCOL[seen[i]]||'#aaa')+'"></div>'+seen[i]+'</div>';
     }
     rows+='<span class="leg-sep">Project (border)</span>';
-    var seenProj = [];
-    for(var p=0;p<facData.length;p++) if(seenProj.indexOf(facData[p].project)<0) seenProj.push(facData[p].project);
-    for(var p=0;p<seenProj.length;p++) {
-      rows+='<div class="leg-row"><div class="leg-dot" style="border:2.5px solid '+(MAP_PBDR[seenProj[p]]||'#ffffff')+';background:transparent;"></div>'+seenProj[p]+'</div>';
-    }
+    rows+='<div class="leg-row"><div class="leg-dot" style="border:2.5px solid #a78bfa;background:transparent;"></div>GCC/CHIC</div>';
+    rows+='<div class="leg-row"><div class="leg-dot" style="border:2.5px solid #f95f62;background:transparent;"></div>IDRF-PL</div>';
     rows+='<span class="leg-sep">Bubble = Volume</span>';
     rows+='<div class="leg-row" style="gap:5px;"><div style="width:10px;height:10px;border-radius:50%;border:1px solid #a0d7d1;background:#a0d7d140;flex-shrink:0;"></div><span>Low</span></div>';
     rows+='<div class="leg-row" style="gap:5px;"><div style="width:22px;height:22px;border-radius:50%;border:1px solid #a0d7d1;background:#a0d7d140;flex-shrink:0;"></div><span>Medium</span></div>';
@@ -1735,11 +1548,168 @@ window.addEventListener('resize', function(){
   if(_leafletMap) setTimeout(function(){ _leafletMap.invalidateSize(); }, 100);
 });
 
+// Kick off map init after everything is loaded
+window.addEventListener('load', function(){ setTimeout(function(){ _buildLeafletMap(); renderMap(); }, 200); });
+
+function _normMonthLabel(m){ return String(m||'').replace(/_/g,' ').trim(); }
+function _monthToDate(m){
+  const t = _normMonthLabel(m);
+  const parts = t.split(/\s+/);
+  const monMap = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  const mon = monMap[(parts[0]||'').slice(0,3)];
+  const yr  = Number(parts[1]||0);
+  return new Date(yr, mon ?? 0, 1);
+}
+function renderHeaderMeta(){
+  const metaEl = document.getElementById('brandMeta');
+  if(!metaEl) return;
+  const allRows = [...CHILDREN, ...CAREGIVERS, ...USAGE];
+  const projects   = new Set(allRows.map(r=>r.project).filter(Boolean));
+  const regions    = new Set(allRows.map(r=>r.region).filter(Boolean));
+  const facilities = new Set(allRows.map(r=>r.facility).filter(Boolean));
+  const labels = (MONTHS||[]).map(_normMonthLabel).filter(Boolean);
+  let rangeTxt = 'No reporting period';
+  if(labels.length){
+    const sorted = [...labels].sort((a,b)=>_monthToDate(a)-_monthToDate(b));
+    rangeTxt = sorted[0]===sorted[sorted.length-1] ? sorted[0] : `${sorted[0]} – ${sorted[sorted.length-1]}`;
+  }
+  metaEl.innerHTML = `Ogow Health &nbsp;·&nbsp; ${rangeTxt} &nbsp;|&nbsp; ${projects.size} Projects &nbsp;·&nbsp; ${regions.size} Regions &nbsp;·&nbsp; ${facilities.size} Facilities`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// LIVE DATA / DYNAMIC UI
+// ════════════════════════════════════════════════════════════════
+const LIVE_DATA_URL = 'https://script.google.com/macros/s/AKfycbxOHPRUQw19PmUVoO-B1oD6yjfCacTygF4YoVIhroPBsW3wlXGs9qa6zTtSEpDaLBfC/exec';
+
+function monthSpanLabel(){ const n=(MONTHS||[]).length||0; return n ? `${n}-Month Cumulative` : 'Cumulative'; }
+function monthSpanShort(){ const n=(MONTHS||[]).length||0; return n ? `${n} mo. cumulative` : 'All Months'; }
+function monthRangeLabel(){ if(!(MONTHS||[]).length) return 'No reporting period'; return MONTHS.length===1 ? MONTHS[0] : `${MONTHS[0]} – ${MONTHS[MONTHS.length-1]}`; }
+function emptyMonthArray(){ return (MONTHS||[]).map(()=>0); }
+function projectOrder(){ return ['GCC/CHIC','GCC/CHIC - Banadir','IDRF-PL']; }
+function regionOrder(){ return ['Mudug','Bari','Karkaar','Banadir']; }
+function sortByKnownOrder(items, order){
+  const idx = new Map(order.map((v,i)=>[v,i]));
+  return [...items].sort((a,b)=>{
+    const ai = idx.has(a) ? idx.get(a) : 999;
+    const bi = idx.has(b) ? idx.get(b) : 999;
+    return ai===bi ? String(a).localeCompare(String(b)) : ai-bi;
+  });
+}
+function getProjectsFromRows(rows){ return sortByKnownOrder([...new Set((rows||[]).map(r=>r.project).filter(Boolean))], projectOrder()); }
+function getRegionsFromRows(rows){ return sortByKnownOrder([...new Set((rows||[]).map(r=>r.region).filter(Boolean))], regionOrder()); }
+function badgeClassForProject(val){ return val==='GCC/CHIC' ? 'badge-gcc' : val==='IDRF-PL' ? 'badge-idrf' : 'badge-banadir'; }
+function projectPillClass(val){ return val==='All' ? ' active-all' : val==='GCC/CHIC' ? ' active-gcc' : val==='IDRF-PL' ? ' active-idrf' : ' active-banadir'; }
+function syncTopBadges(){
+  const wrap=document.getElementById('projectBadges'); if(!wrap) return;
+  const projects=getProjectsFromRows(CHILDREN||[]);
+  wrap.innerHTML=projects.map(p=>`<span class="badge ${badgeClassForProject(p)}">${p}</span>`).join('');
+}
+function syncProjectPills(){
+  const wrap=document.getElementById('pillProject'); if(!wrap) return;
+  const current=S.project||'All';
+  const projects=getProjectsFromRows(CHILDREN||[]);
+  const html=[`<div class="pill${current==='All'?projectPillClass('All'):''}" data-val="All" onclick="setProjPill('All')">All</div>`]
+    .concat(projects.map(p=>`<div class="pill${current===p?projectPillClass(p):''}" data-val="${p}" onclick='setProjPill(${JSON.stringify('@@')})'>${p}</div>`.replace('@@', p)))
+    .join('');
+  wrap.innerHTML=html;
+  if(current!=='All' && !projects.includes(current)) S.project='All';
+}
+function syncMonthFilterOptions(){
+  const sel=document.getElementById('selMonth'); if(!sel) return;
+  const prev=String(S.month||sel.value||'All');
+  sel.innerHTML='<option value="All">All Months</option>';
+  (MONTHS||[]).forEach((m,i)=>{ const o=document.createElement('option'); o.value=String(i); o.textContent=m; sel.appendChild(o); });
+  const valid = prev==='All' || (Number(prev)>=0 && Number(prev)<MONTHS.length);
+  sel.value = valid ? prev : 'All';
+  S.month = sel.value;
+}
+function syncMainTableHeaders(){
+  const tr=document.querySelector('#mainFacilityTable thead tr'); if(!tr) return;
+  tr.innerHTML=`<th>Facility</th><th>Project</th><th>Region</th><th>District</th>${(MONTHS||[]).map(m=>`<th>${m}</th>`).join('')}<th id="tblColTotal">Children Total</th><th id="tblColCarer">Caregivers</th><th>Avg Days/Fac</th><th>Trend</th><th>Δ%</th>`;
+}
+function syncFooterMeta(summary){
+  const el=document.getElementById('footerMeta'); if(!el) return;
+  const s = summary || {};
+  el.innerHTML = `© 2026 Ogow Health &nbsp;·&nbsp; EPI Analytics Dashboard &nbsp;·&nbsp; ${monthRangeLabel()} &nbsp;·&nbsp; V1`;
+}
+function formatUpdatedAt(iso){
+  if(!iso) return 'update time unavailable';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return 'update time unavailable';
+  return d.toLocaleString([], {year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit'}) + ' UTC';
+}
+function syncLiveSheetBadge(updatedAt){
+  const el=document.getElementById('liveSheetBadge'); if(!el) return;
+  el.textContent = `LIVE SHEET · ${formatUpdatedAt(updatedAt)}`;
+  el.title = updatedAt ? `Last successful data refresh from Google Sheet: ${updatedAt}` : 'Last successful data refresh from Google Sheet';
+}
+function applyLivePayload(payload){
+  if(payload.months) MONTHS = payload.months;
+  if(payload.children) CHILDREN = payload.children;
+  if(payload.caregivers) CAREGIVERS = payload.caregivers;
+  if(payload.usage) USAGE = payload.usage;
+  if(payload.coords && Object.keys(payload.coords).length){ FACILITY_COORDS = payload.coords; refreshFacilityCoordAlias(); }
+  syncTopBadges();
+  syncProjectPills();
+  syncMonthFilterOptions();
+  syncMainTableHeaders();
+  syncFooterMeta(payload.summary||null);
+  syncLiveSheetBadge(payload.updatedAt || null);
+}
+function loadLiveDataJsonp(url){
+  return new Promise((resolve,reject)=>{
+    const cb='ogowJsonp_'+Date.now();
+    const s=document.createElement('script');
+    const cleanup=()=>{ delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); };
+    window[cb]=(payload)=>{ cleanup(); resolve(payload); };
+    s.onerror=()=>{ cleanup(); reject(new Error('JSONP load failed')); };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+async function loadLiveData(){
+  if(!LIVE_DATA_URL || LIVE_DATA_URL.indexOf('PASTE_YOUR_EXISTING_')===0) return false;
+  let payload = null;
+  try {
+    const res = await fetch(LIVE_DATA_URL, {cache:'no-store'});
+    payload = await res.json();
+  } catch (err) {
+    payload = await loadLiveDataJsonp(LIVE_DATA_URL);
+  }
+  if(!payload || payload.ok===false) throw new Error((payload&&payload.error) || 'Failed to load live data');
+  applyLivePayload(payload);
+  return true;
+}
+async function initializeDashboard(){
+  syncTopBadges();
+  syncProjectPills();
+  syncMonthFilterOptions();
+  syncMainTableHeaders();
+  syncFooterMeta();
+  syncLiveSheetBadge(null);
+  cascadeSlicers();
+  renderAll();
+  updateBreadcrumb();
+  try {
+    const loaded = await loadLiveData();
+    if(loaded){
+      S.month='All';
+      const sm=document.getElementById('selMonth'); if(sm) sm.value='All';
+      cascadeSlicers();
+      renderAll();
+      updateBreadcrumb();
+      setTimeout(function(){ _buildLeafletMap(); renderMap(); }, 200);
+    }
+  } catch(err){
+    console.warn('Live data load failed:', err);
+  }
+}
 
 // ════════════════════════════════════════════════════════════════
 // MASTER RENDER
 // ════════════════════════════════════════════════════════════════
 function renderAll(){
+  renderHeaderMeta();
   renderKPIs();
   renderTrend();
   renderDonut();
@@ -1754,23 +1724,7 @@ function renderAll(){
 }
 
 // INIT
-window.addEventListener('load', async function () {
-  try {
-    await loadLiveData();
-  } catch (err) {
-    console.error('Live sheet load failed:', err);
-    setLiveStatus('LIVE SHEET · Offline fallback');
-    cascadeSlicers();
-    updateBreadcrumb();
-    renderAll();
-  }
-
-  setTimeout(function(){
-    _buildLeafletMap();
-    if (_leafletMap) _leafletMap.invalidateSize();
-    renderMap();
-  }, 200);
-});
+initializeDashboard();
 </script>
 </body>
 </html>
