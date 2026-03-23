@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ogow Health — EPI Analytics Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<style>
+:root {
+  --bg:#07120f; --surface:#0c1e19; --card:#102419; --border:#1a3d30;
+  --text:#e4f5f0; --muted:#6aaa97; --accent:#a0d7d1;
+  --green:#a0d7d1; --red:#f95f62; --yellow:#f5c842; --purple:#a78bfa;
+  --child:#a0d7d1; --carer:#5fbfb8; --usage:#f5c842;
+  --gcc:#a78bfa; --idrf:#f97040;
+  --mudug:#ff7b7b; --bari:#4ecdc4; --karkaar:#ffe66d;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-pulse{width:12px;height:12px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px #a0d7d130;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px #a0d7d130;}50%{box-shadow:0 0 0 7px #a0d7d118;}}
+.brand-title{font-size:17px;font-weight:800;color:var(--text);}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.top-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.project-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.badge-proj{background:transparent;border:1px solid var(--border);}
+.badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.03em;}
+.badge-gcc{background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44;}
+.badge-idrf{background:#f95f6222;color:#f95f62;border:1px solid #f95f6244;}
+.badge-live{background:#5fbfb822;color:#5fbfb8;border:1px solid #5fbfb844;}
+
+/* BREADCRUMB */
+.breadcrumb{padding:9px 28px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;
+  background:var(--bg);border-bottom:1px solid var(--border);}
+.breadcrumb .crumb{cursor:pointer;color:var(--accent);}
+.breadcrumb .crumb:hover{text-decoration:underline;}
+.breadcrumb .sep{color:var(--border);}
+.breadcrumb .active{color:var(--text);cursor:default;}
+
+/* SLICERS */
+.slicer-bar{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:12px 28px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+.slicer-group{display:flex;flex-direction:column;gap:4px;}
+.slicer-group label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:7px;
+  padding:7px 32px 7px 11px;font-size:12px;cursor:pointer;
+  appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a8fb5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;min-width:148px;transition:border-color .2s;}
+select:focus{outline:none;border-color:var(--accent);}
+
+/* PROJECT PILL SLICER */
+.pill-slicer{display:flex;gap:6px;}
+.pill{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;
+  border:1px solid var(--border);background:var(--card);color:var(--muted);
+  transition:all .2s;letter-spacing:.02em;white-space:nowrap;}
+.pill:hover{border-color:var(--accent);color:var(--text);}
+.pill.active-all{background:#a0d7d122;border-color:var(--accent);color:var(--accent);}
+.pill.active-gcc{background:#a78bfa22;border-color:#a78bfa;color:#a78bfa;}
+.pill.active-idrf{background:#f95f6222;border-color:#f95f62;color:#f95f62;}
+.pill.active-proj{color:#07120f;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+
+.btn-reset{background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:7px 16px;border-radius:7px;font-size:12px;cursor:pointer;transition:all .2s;margin-bottom:0;}
+.btn-reset:hover{border-color:var(--accent);color:var(--accent);}
+
+/* EXPORT BUTTONS */
+.export-bar{display:flex;gap:8px;margin-left:auto;align-items:flex-end;}
+.btn-export{padding:7px 14px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;
+  border:1px solid;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.btn-csv{background:#5fbfb815;border-color:#5fbfb844;color:#5fbfb8;}
+.btn-csv:hover{background:#5fbfb830;border-color:#5fbfb8;}
+.btn-excel{background:#f5c84215;border-color:#f5c84244;color:#f5c842;}
+.btn-excel:hover{background:#f5c84230;border-color:#f5c842;}
+
+/* METRIC TABS */
+.metric-tabs{display:flex;gap:6px;align-items:flex-end;}
+.mtab{padding:7px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;
+  border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all .2s;}
+.mtab:hover{border-color:var(--accent);color:var(--text);}
+.mtab.active-child{background:#a0d7d122;border-color:var(--child);color:var(--child);}
+.mtab.active-carer{background:#5fbfb822;border-color:var(--carer);color:var(--carer);}
+.mtab.active-usage{background:#f5c84222;border-color:var(--usage);color:var(--usage);}
+
+/* MAIN */
+.main{padding:18px 28px;}
+
+/* KPI STRIP */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:15px 16px;position:relative;overflow:hidden;transition:transform .15s,border-color .2s;}
+.kpi-card:hover{transform:translateY(-2px);border-color:#a0d7d155;}
+.kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:6px;}
+.kpi-val{font-size:26px;font-weight:900;line-height:1;}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:5px;}
+.kpi-delta{font-size:11px;font-weight:700;margin-top:3px;}
+.kpi-bar{position:absolute;bottom:0;left:0;height:3px;border-radius:0 0 var(--r) var(--r);}
+.kc .kpi-val{color:var(--child);} .kc .kpi-bar{background:var(--child);width:100%;}
+.kg .kpi-val{color:var(--carer);} .kg .kpi-bar{background:var(--carer);width:100%;}
+.ku .kpi-val{color:var(--usage);} .ku .kpi-bar{background:var(--usage);width:100%;}
+.kp .kpi-val{color:var(--green);} .kp .kpi-bar{background:var(--green);width:80%;}
+.kr .kpi-val{color:var(--red);}   .kr .kpi-bar{background:var(--red);  width:73%;}
+.kf .kpi-val{color:var(--purple);}.kf .kpi-bar{background:var(--purple);width:90%;}
+
+/* SECTION LABELS */
+.section-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;
+  font-weight:700;margin-bottom:10px;margin-top:4px;padding-left:2px;display:flex;align-items:center;gap:6px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* CHART GRID */
+.row{display:grid;gap:14px;margin-bottom:14px;}
+.r-2-1{grid-template-columns:1.55fr 1fr;}
+.r-1-2{grid-template-columns:1fr 1.55fr;}
+.r-3{grid-template-columns:1fr 1fr 1fr;}
+.r-2{grid-template-columns:1fr 1fr;}
+.r-1{grid-template-columns:1fr;}
+
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;}
+.card-title{font-size:13px;font-weight:700;color:var(--text);}
+.card-hint{font-size:10px;color:var(--muted);font-style:italic;}
+.drill-tag{font-size:10px;background:#a0d7d115;color:var(--accent);border:1px solid #a0d7d140;
+  border-radius:10px;padding:2px 9px;}
+.locked-tag{font-size:10px;background:#5fbfb815;color:var(--green);border:1px solid #5fbfb840;
+  border-radius:10px;padding:2px 9px;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;max-height:460px;overflow-y:auto;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+thead tr{background:#1a2840;position:sticky;top:0;z-index:2;}
+th{padding:9px 10px;text-align:left;color:var(--muted);font-weight:700;font-size:10px;
+  text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:8px 10px;border-bottom:1px solid #1a2236;white-space:nowrap;}
+tbody tr{cursor:pointer;transition:background .15s;}
+tbody tr:hover{background:#1e2d45;}
+.up{color:#5fbfb8;font-weight:700;}
+.dn{color:#f95f62;font-weight:700;}
+.fl{color:#7a8fb5;}
+.tag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.tag-gcc{background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44;}
+.tag-idrf{background:#f95f6222;color:#f95f62;border:1px solid #f95f6244;}
+.spark-cell{display:flex;align-items:center;}
+
+/* DRILL PANEL */
+#drillPanel{display:none;position:fixed;top:0;right:0;width:500px;height:100vh;overflow-y:auto;
+  background:#0d1525;border-left:1px solid var(--border);z-index:1000;padding:24px;
+  box-shadow:-8px 0 40px #00000088;}
+.dp-close{position:absolute;top:16px;right:16px;background:transparent;border:1px solid var(--border);
+  color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.dp-close:hover{border-color:var(--red);color:var(--red);}
+.dp-title{font-size:20px;font-weight:900;margin-top:8px;margin-bottom:4px;}
+.dp-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.dp-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.dp-kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.dp-kpi .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.dp-kpi .val{font-size:20px;font-weight:900;}
+
+/* FOOTER */
+.footer{text-align:center;padding:16px;font-size:11px;color:var(--muted);
+  border-top:1px solid var(--border);margin-top:8px;}
+
+/* HEATMAP LEGEND */
+.heat-legend{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);}
+.heat-grad{width:80px;height:10px;border-radius:4px;
+  background:linear-gradient(to right,#f95f62,#f5c842,#a0d7d1);}
+
+/* ── FACILITY MAP ─────────────────────────────────── */
+#facilityMap {
+  height: 500px; border-radius: var(--r); z-index: 1; background: #071510;
+}
+.map-legend {
+  background: rgba(12,30,25,0.95) !important;
+  border: 1px solid #1a3d30 !important; border-radius: 8px !important;
+  padding: 10px 14px !important; font-size: 11px !important;
+  color: #e8f0fe !important; line-height: 1.9 !important;
+  backdrop-filter: blur(6px); min-width: 144px;
+}
+.map-legend .leg-title {
+  font-weight: 800; font-size: 12px; margin-bottom: 6px;
+  color: #a0d7d1; display: block;
+}
+.leg-row { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.leg-sep { font-size: 9px; color: #a0d7d1; text-transform: uppercase;
+           letter-spacing: .07em; margin: 5px 0 3px; display: block; }
+
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <img src="data:image/png;base64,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" alt="Ogow Health" style="height:44px;width:auto;margin-right:12px;display:block;"/>
+    <div class="brand-pulse" style="background:#a0d7d1;box-shadow:0 0 0 3px #a0d7d130;"></div>
+    <div>
+      <div class="brand-title">Emergency Programme on Immunization (EPI) Analytics Dashboard</div>
+      <div class="brand-sub" id="brandSub">Ogow Health &nbsp;·&nbsp; Live EPI Analytics Dashboard</div>
+    </div>
+  </div>
+  <div class="top-badges">
+    <div id="projectBadges" class="project-badges"></div>
+    <span class="badge badge-live">⬤ LIVE FILTERS</span>
+    <span class="badge badge-live" id="liveStatus">LIVE SHEET · Pending</span>
+  </div>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb" id="breadcrumb">
+  <span class="crumb" onclick="drillUp('all')">All Projects</span>
+</div>
+
+<!-- SLICERS -->
+<div class="slicer-bar">
+
+  <!-- PROJECT PILL SLICER -->
+  <div class="slicer-group">
+    <label>Project</label>
+    <div class="pill-slicer" id="pillProject">
+      <div class="pill active-all" data-val="All" onclick="setProjPill(this.dataset.val)">All</div>
+    </div>
+  </div>
+
+  <div class="slicer-group">
+    <label>Region</label>
+    <select id="selRegion" onchange="applyFilters()">
+      <option value="All">All Regions</option>
+    </select>
+  </div>
+  <div class="slicer-group">
+    <label>District</label>
+    <select id="selDistrict" onchange="applyFilters()">
+      <option value="All">All Districts</option>
+    </select>
+  </div>
+  <div class="slicer-group">
+    <label>Facility</label>
+    <select id="selFacility" onchange="applyFilters()">
+      <option value="All">All Facilities</option>
+    </select>
+  </div>
+  <div class="slicer-group">
+    <label>Month</label>
+    <select id="selMonth" onchange="applyFilters()">
+      <option value="All">All Months</option>
+      <option value="0">Dec 2025</option>
+      <option value="1">Jan 2026</option>
+      <option value="2">Feb 2026</option>
+      <option value="3">Mar 2026</option>
+    </select>
+  </div>
+  <button class="btn-reset" onclick="resetFilters()">↺ Reset</button>
+
+  <!-- METRIC TABS -->
+  <div class="metric-tabs">
+    <div class="mtab active-child" id="tab-child"  onclick="setMetric('child')">👶 Children</div>
+    <div class="mtab" id="tab-carer"  onclick="setMetric('carer')">🤲 Caregivers</div>
+    <div class="mtab" id="tab-usage"  onclick="setMetric('usage')">📱 Usage Days</div>
+  </div>
+
+  <!-- EXPORT BUTTONS -->
+  <div class="export-bar">
+    <button class="btn-export btn-csv"   onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn-export btn-excel" onclick="exportExcel()">⬇ Excel</button>
+  </div>
+
+</div>
+
+<div class="main">
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-card kc">
+      <div class="kpi-label">👶 Children Onboarded</div>
+      <div class="kpi-val" id="kpi-child">—</div>
+      <div class="kpi-sub" id="kpi-child-sub">4-Month Cumulative</div>
+      <div class="kpi-bar"></div>
+    </div>
+    <div class="kpi-card kg">
+      <div class="kpi-label">🤲 Caregivers Onboarded</div>
+      <div class="kpi-val" id="kpi-carer">—</div>
+      <div class="kpi-sub" id="kpi-carer-sub">4-Month Cumulative</div>
+      <div class="kpi-bar"></div>
+    </div>
+    <div class="kpi-card ku">
+      <div class="kpi-label">📱 Avg Days / Facility</div>
+      <div class="kpi-val" id="kpi-usage">—</div>
+      <div class="kpi-sub" id="kpi-usage-sub">Dashboard Usage</div>
+      <div class="kpi-bar"></div>
+    </div>
+    <div class="kpi-card kp">
+      <div class="kpi-label">🏆 Peak Month</div>
+      <div class="kpi-val" id="kpi-peak">—</div>
+      <div class="kpi-sub" id="kpi-peak-sub">Highest children</div>
+      <div class="kpi-bar"></div>
+    </div>
+    <div class="kpi-card kr">
+      <div class="kpi-label">📉 Overall Change</div>
+      <div class="kpi-val" id="kpi-change">—</div>
+      <div class="kpi-sub" id="kpi-change-sub">Dec → Mar trend</div>
+      <div class="kpi-bar"></div>
+    </div>
+    <div class="kpi-card kf">
+      <div class="kpi-label">🏥 Active Facilities</div>
+      <div class="kpi-val" id="kpi-fac">—</div>
+      <div class="kpi-sub" id="kpi-fac-sub">With activity</div>
+      <div class="kpi-bar"></div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Trend + Donut -->
+  <div class="section-label">📈 Trend Overview</div>
+  <div class="row r-2-1" style="margin-bottom:14px;">
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="trendTitle">📈 Monthly Trend — Children vs Caregivers</span>
+        <span class="card-hint">Hover for details · Toggle metrics above</span>
+      </div>
+      <div id="chartTrend" style="height:270px;"></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="donutTitle">🍩 Regional Share — Children</span>
+        <span class="drill-tag">🔍 Click region</span>
+      </div>
+      <div id="chartDonut" style="height:270px;"></div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Stacked + Usage -->
+  <div class="section-label">📊 Regional Breakdown</div>
+  <div class="row r-2" style="margin-bottom:14px;">
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="stackTitle">📊 Regional Breakdown by Month</span>
+        <span class="drill-tag">🔍 Click bar</span>
+      </div>
+      <div id="chartStack" style="height:270px;"></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title">📱 Dashboard Usage — Avg Days / Facility</span>
+        <span class="card-hint">Per month · By project</span>
+      </div>
+      <div id="chartUsage" style="height:270px;"></div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Project Compare + MoM -->
+  <div class="section-label">🔄 Project Comparison</div>
+  <div class="row r-2" style="margin-bottom:14px;">
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="projTitle">⚡ Project Comparison — Children</span>
+        <span class="drill-tag">🔍 Click bar</span>
+      </div>
+      <div id="chartProject" style="height:250px;"></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="momTitle">📉 Month-on-Month % Change — Children</span>
+        <span class="card-hint" id="momHint">By region</span>
+      </div>
+      <div id="chartMoM" style="height:250px;"></div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Top Facilities (Children) + Heatmap (Children) -->
+  <div class="section-label" id="facSectionLabel">🏥 Facility Performance — Children</div>
+  <div class="row r-1-2" style="margin-bottom:14px;">
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="facBarTitle">🏥 Top Facilities — Children</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="locked-tag" id="facBarLockBadge">👶 Children</span>
+          <span class="drill-tag">🔍 Click facility</span>
+        </div>
+      </div>
+      <div id="chartFacBar" style="height:360px;"></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="heatTitle">🌡️ Facility Heatmap — Children</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="locked-tag" id="heatLockBadge">👶 Children</span>
+          <div class="heat-legend">
+            <span style="color:#f95f62;">Low</span>
+            <div class="heat-grad"></div>
+            <span style="color:#5fbfb8;">High</span>
+          </div>
+        </div>
+      </div>
+      <div id="chartHeatmap" style="height:360px;"></div>
+    </div>
+  </div>
+
+
+  <!-- GEOGRAPHIC MAP -->
+  <div class="section-label">&#128507; Facility Map &#8212; Service Volume</div>
+  <div class="row r-1" style="margin-bottom:14px;">
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="mapTitle">&#128507; Facility Locations &#8212; Sized by Service Volume (Children + Caregivers)</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="card-hint">Bubble size = service volume &nbsp;&middot;&nbsp; Fill = region &nbsp;&middot;&nbsp; Border = project</span>
+          <span class="drill-tag">&#128269; Click bubble to drill down</span>
+        </div>
+      </div>
+      <div id="facilityMap"></div>
+    </div>
+  </div>
+
+  <!-- DATA TABLE -->
+  <div class="section-label">📋 All Facilities</div>
+  <div class="row r-1">
+    <div class="chart-card">
+      <div class="card-hdr">
+        <span class="card-title" id="tableTitle">📋 All Facilities — Children (Click row to drill down)</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="card-hint">Sorted by total ↓</span>
+          <span class="drill-tag">🔍 Click row</span>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Facility</th><th>Project</th><th>Region</th><th>District</th>
+              <th>Dec 2025</th><th>Jan 2026</th><th>Feb 2026</th><th>Mar 2026</th>
+              <th id="tblColTotal">Children Total</th><th id="tblColCarer">Caregivers</th><th>Avg Days/Fac</th>
+              <th>Trend</th><th>Δ%</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- DRILL PANEL -->
+<div id="drillPanel">
+  <button class="dp-close" onclick="closeDrill()">✕</button>
+  <div class="dp-title" id="dpTitle"></div>
+  <div class="dp-sub"  id="dpSub"></div>
+  <div class="dp-kpis" id="dpKpis"></div>
+  <div id="dpChart" style="height:210px;margin-bottom:16px;"></div>
+  <div id="dpChart2" style="height:180px;margin-bottom:16px;"></div>
+  <div id="dpTable"></div>
+</div>
+
+<div class="footer" id="footerText">© 2026 Ogow Health &nbsp;·&nbsp; EPI Analytics Dashboard &nbsp;·&nbsp; Live</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════════
+let MONTHS = ['Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
+const RCOL   = {Mudug:'#ff7b7b',Bari:'#4ecdc4',Karkaar:'#ffe66d'};
+const PCOL   = {'GCC/CHIC':'#a78bfa','IDRF-PL':'#f95f62'};
+
+let CHILDREN = [
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Balibusle Health Center',           v:[231,172,61,86]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Beyr Health Center',                v:[320,337,227,151]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Goldogob',   facility:'Bursalah Health Center',            v:[31,0,16,13]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Carmo',      facility:'Ceeldahir Health Center',           v:[36,36,22,9]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Dharoor Health Center',             v:[15,25,1,0]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Dr.Yasin Health Center',            v:[78,145,50,29]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Harfo Hospital',                    v:[328,272,166,94]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Iskushuban District Hospital',      v:[9,21,22,17]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Iskushuban Health Center',          v:[11,10,0,0]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Kaambo Health Center',              v:[230,298,66,77]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Ufayn',      facility:'Kobdhexaad Health Center',          v:[12,28,12,11]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Qardho General Hospital',           v:[150,195,132,49]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Rako',       facility:'Rako Referral Hospital',            v:[520,519,312,66]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Saalama Health Center',             v:[64,85,59,20]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Goldogob',   facility:'Shaafici Health Center',            v:[408,302,228,183]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Shaxda Health Center',              v:[17,118,70,36]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Sheerbi Health Center',             v:[16,140,87,28]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Timirshe Health Center',            v:[7,4,0,1]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Waaciye',    facility:'Waaciye District Hospital',         v:[223,130,80,14]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Waaciye',    facility:'Waaciye Health Center',             v:[244,152,134,25]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Xariiro Health Center',             v:[60,21,18,13]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Xidda Health Center',               v:[20,87,84,35]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Yako Health Center',                v:[175,83,71,6]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Beldaaje Health Center',            v:[5,35,0,18]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Horseed Health Center',             v:[3,38,1,0]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galdogob',   facility:'Galdogob Hospital',                 v:[51,54,3,14]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Garsoor Health Center',             v:[20,150,15,27]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Gaan Libah Health Center',          v:[119,127,25,20]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Shabeele Health Center',            v:[51,149,33,32]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Galkayo Central Health Center',     v:[9,271,100,72]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Xingood Health Center',             v:[56,38,15,7]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galdogob',   facility:'Cawaale Health Center',             v:[110,79,36,1]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Central Ugasyasin Health Center',   v:[17,22,11,16]},
+  {project:'IDRF-PL', region:'Bari',   district:'Ufain',      facility:'Ufain Health Center',               v:[68,75,55,5]},
+  {project:'IDRF-PL', region:'Bari',   district:'Carmo',      facility:'Armo Health Center',                v:[0,91,88,38]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Shimbiraale Health Center',         v:[83,20,43,38]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Horumar Health Center',             v:[66,0,13,25]},
+];
+
+let CAREGIVERS = [
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Balibusle Health Center',           v:[231,171,60,89]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Beyr Health Center',                v:[316,259,173,122]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Goldogob',   facility:'Bursalah Health Center',            v:[21,0,20,13]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Carmo',      facility:'Ceeldahir Health Center',           v:[37,35,26,6]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Dharoor Health Center',             v:[11,28,1,1]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Dr.Yasin Health Center',            v:[67,144,41,30]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Harfo Hospital',                    v:[324,242,164,105]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Iskushuban District Hospital',      v:[9,19,22,17]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Iskushuban Health Center',          v:[11,10,0,0]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Kaambo Health Center',              v:[215,303,73,83]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Ufayn',      facility:'Kobdhexaad Health Center',          v:[10,29,13,11]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Qardho General Hospital',           v:[128,157,107,39]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Rako',       facility:'Rako Referral Hospital',            v:[489,561,337,73]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Saalama Health Center',             v:[61,71,59,18]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Goldogob',   facility:'Shaafici Health Center',            v:[245,156,117,87]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Shaxda Health Center',              v:[39,119,72,36]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Sheerbi Health Center',             v:[16,135,61,26]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Timirshe Health Center',            v:[7,4,0,1]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Waaciye',    facility:'Waaciye District Hospital',         v:[223,130,84,28]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Waaciye',    facility:'Waaciye Health Center',             v:[241,153,133,25]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Xariiro Health Center',             v:[47,18,17,12]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Xidda Health Center',               v:[19,86,87,32]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Yako Health Center',                v:[171,83,74,6]},
+  {project:'IDRF-PL', region:'Bari',   district:'Carmo',      facility:'Armo Health Center',                v:[0,52,47,19]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Beldaaje Health Center',            v:[0,24,1,11]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galdogob',   facility:'Cawaale Health Center',             v:[108,73,35,1]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Central Ugasyasin Health Center',   v:[16,22,13,12]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Gaan Libah Health Center',          v:[93,101,47,13]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galdogob',   facility:'Galdogob Hospital',                 v:[35,47,3,13]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Galkayo Central Health Center',     v:[9,255,88,76]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Garsoor Health Center',             v:[20,154,15,28]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Horseed Health Center',             v:[3,33,1,0]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Horumar Health Center',             v:[65,0,10,26]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Shabeele Health Center',            v:[31,117,18,20]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Shimbiraale Health Center',         v:[82,17,29,38]},
+  {project:'IDRF-PL', region:'Bari',   district:'Ufain',      facility:'Ufain Health Center',               v:[69,58,27,7]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Xingood Health Center',             v:[49,18,7,6]},
+];
+
+let USAGE = [
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Balibusle Health Center',           v:[22,25,23,10]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Beyr Health Center',                v:[4,0,3,7]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Goldogob',   facility:'Bursalah Health Center',            v:[13,15,12,10]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Carmo',      facility:'Ceeldahir Health Center',           v:[6,12,3,5]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Dharoor Health Center',             v:[27,24,19,7]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Dr.Yasin Health Center',            v:[27,28,23,13]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Harfo Hospital',                    v:[4,9,9,6]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Iskushuban District Hospital',      v:[5,6,0,0]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Iskushuban Health Center',          v:[28,25,16,14]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Kaambo Health Center',              v:[9,9,5,4]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Ufayn',      facility:'Kobdhexaad Health Center',          v:[26,25,25,15]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Qardho General Hospital',           v:[28,25,21,11]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Rako',       facility:'Rako Referral Hospital',            v:[20,24,19,12]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Galkacyo',   facility:'Saalama Health Center',             v:[27,25,23,15]},
+  {project:'GCC/CHIC',region:'Mudug',  district:'Goldogob',   facility:'Shaafici Health Center',            v:[14,18,13,5]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Shaxda Health Center',              v:[9,14,16,10]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Sheerbi Health Center',             v:[6,2,0,1]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Timirshe Health Center',            v:[28,19,15,9]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Waaciye',    facility:'Waaciye District Hospital',         v:[23,23,14,7]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Waaciye',    facility:'Waaciye Health Center',             v:[10,10,8,5]},
+  {project:'GCC/CHIC',region:'Bari',   district:'Iskushubaan',facility:'Xariiro Health Center',             v:[7,15,16,10]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Xidda Health Center',               v:[28,26,7,3]},
+  {project:'GCC/CHIC',region:'Karkaar',district:'Qardho',     facility:'Yako Health Center',                v:[4,17,10,11]},
+  {project:'IDRF-PL', region:'Bari',   district:'Carmo',      facility:'Armo Health Center',                v:[9,12,0,7]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Beldaaje Health Center',            v:[26,31,16,2]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galdogob',   facility:'Cawaale Health Center',             v:[12,10,9,9]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Central Ugasyasin Health Center',   v:[24,27,13,9]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Gaan Libah Health Center',          v:[17,15,1,5]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galdogob',   facility:'Galdogob Hospital',                 v:[5,24,10,7]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Galkayo Central Health Center',     v:[11,24,4,4]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Garsoor Health Center',             v:[4,16,1,0]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Horseed Health Center',             v:[14,0,4,4]},
+  {project:'IDRF-PL', region:'Mudug',  district:'Galkayo',    facility:'Horumar Health Center',             v:[29,28,20,15]},
+  {project:'IDRF-PL', region:'Bari',   district:'Bosaso',     facility:'Shabeele Health Center',            v:[26,22,17,14]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Shimbiraale Health Center',         v:[9,15,5,2]},
+  {project:'IDRF-PL', region:'Bari',   district:'Ufain',      facility:'Ufain Health Center',               v:[11,12,1,5]},
+  {project:'IDRF-PL', region:'Karkaar',district:'Qardho',     facility:'Xingood Health Center',             v:[0,0,0,0]},
+];
+
+// ════════════════════════════════════════════════════════════════
+// LIVE GOOGLE SHEET DATA LOADER
+// ════════════════════════════════════════════════════════════════
+const LIVE_DATA_URL = 'https://script.google.com/macros/s/AKfycbxOHPRUQw19PmUVoO-B1oD6yjfCacTygF4YoVIhroPBsW3wlXGs9qa6zTtSEpDaLBfC/exec';
+const PROJECT_COLOR_PALETTE = ['#a78bfa','#f95f62','#38bdf8','#f5c842','#34d399','#fb7185','#60a5fa','#f97316'];
+const REGION_COLOR_PALETTE  = ['#ff7b7b','#4ecdc4','#ffe66d','#60a5fa','#c084fc','#fb7185','#34d399'];
+
+function setLiveStatus(msg) {
+  const el = document.getElementById('liveStatus');
+  if (el) el.textContent = msg;
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, function(s){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]; });
+}
+function hashCode(str){
+  str = String(str || '');
+  let h = 0;
+  for(let i=0;i<str.length;i++) h = ((h<<5)-h) + str.charCodeAt(i);
+  return h | 0;
+}
+function getAllRows(){
+  return [].concat(CHILDREN, CAREGIVERS, USAGE).filter(Boolean);
+}
+function uniqueValues(key, rows){
+  const vals = (rows || getAllRows()).map(r => r && r[key] != null ? String(r[key]).trim() : '').filter(Boolean);
+  return [...new Set(vals)].sort((a,b)=>a.localeCompare(b));
+}
+function getProjects(rows){ return uniqueValues('project', rows); }
+function getRegions(rows){ return uniqueValues('region', rows); }
+function getFacilities(rows){ return uniqueValues('facility', rows); }
+function monthSpanLabel(){
+  return MONTHS.length ? MONTHS[0] + ' – ' + MONTHS[MONTHS.length-1] : 'Live';
+}
+function shortMonth(m){
+  const bits = String(m).trim().split(/\s+/);
+  return bits.length ? bits[0].slice(0,3) : String(m);
+}
+function ensureProjectColors(projects){
+  const used = () => new Set(Object.values(PCOL));
+  (projects || getProjects()).forEach(function(p){
+    if(!PCOL[p]){
+      let color = PROJECT_COLOR_PALETTE.find(c => !used().has(c));
+      if(!color) color = PROJECT_COLOR_PALETTE[Math.abs(hashCode(p)) % PROJECT_COLOR_PALETTE.length];
+      PCOL[p] = color;
+    }
+    if (typeof MAP_PBDR !== 'undefined') MAP_PBDR[p] = PCOL[p];
+  });
+}
+function ensureRegionColors(regions){
+  const used = () => new Set(Object.values(RCOL));
+  (regions || getRegions()).forEach(function(r){
+    if(!RCOL[r]){
+      let color = REGION_COLOR_PALETTE.find(c => !used().has(c));
+      if(!color) color = REGION_COLOR_PALETTE[Math.abs(hashCode(r)) % REGION_COLOR_PALETTE.length];
+      RCOL[r] = color;
+    }
+    if (typeof MAP_RCOL !== 'undefined') MAP_RCOL[r] = RCOL[r];
+  });
+}
+function renderProjectBadges(){
+  const el = document.getElementById('projectBadges');
+  if (!el) return;
+  ensureProjectColors();
+  el.innerHTML = getProjects().map(function(p){
+    const c = PCOL[p];
+    return '<span class="badge badge-proj" style="background:'+c+'22;color:'+c+';border-color:'+c+'44;">'+escapeHtml(p)+'</span>';
+  }).join('');
+}
+function renderProjectPills(){
+  const el = document.getElementById('pillProject');
+  if (!el) return;
+  ensureProjectColors();
+  const items = ['<div class="pill'+(S.project==='All'?' active-all':'')+'" data-val="All" onclick="setProjPill(this.dataset.val)">All</div>'];
+  getProjects().forEach(function(p){
+    items.push('<div class="pill'+(S.project===p?' active-proj':'')+'" data-val="'+escapeHtml(p)+'" onclick="setProjPill(this.dataset.val)">'+escapeHtml(p)+'</div>');
+  });
+  el.innerHTML = items.join('');
+  styleProjectPills();
+}
+function styleProjectPills(){
+  document.querySelectorAll('#pillProject .pill').forEach(function(p){
+    const pv = p.dataset.val;
+    p.style.background = '';
+    p.style.borderColor = '';
+    p.style.color = '';
+    p.className = 'pill' + (pv === S.project ? (pv === 'All' ? ' active-all' : ' active-proj') : '');
+    if (pv !== 'All' && pv === S.project){
+      const c = PCOL[pv] || '#a0d7d1';
+      p.style.background = c;
+      p.style.borderColor = c;
+      p.style.color = '#07120f';
+    }
+  });
+}
+function renderMonthOptions(){
+  const el = document.getElementById('selMonth');
+  if (!el) return;
+  const prev = S.month || 'All';
+  el.innerHTML = '<option value="All">All Months</option>' + MONTHS.map(function(m,i){ return '<option value="'+i+'">'+escapeHtml(m)+'</option>'; }).join('');
+  el.value = (prev !== 'All' && Number(prev) < MONTHS.length) ? String(prev) : 'All';
+  S.month = el.value;
+  const headers = document.querySelectorAll('.tbl-wrap thead th');
+  MONTHS.forEach(function(m,i){ if (headers[4+i]) headers[4+i].textContent = m; });
+}
+function refreshDashboardChrome(updatedAt){
+  ensureProjectColors();
+  ensureRegionColors();
+  renderProjectBadges();
+  renderProjectPills();
+  renderMonthOptions();
+  const projects = getProjects();
+  const regions = getRegions();
+  const facilities = getFacilities();
+  const brand = document.getElementById('brandSub');
+  if (brand) brand.textContent = 'Ogow Health · ' + monthSpanLabel() + ' | ' + projects.length + ' Projects · ' + regions.length + ' Regions · ' + facilities.length + ' Facilities';
+  const footer = document.getElementById('footerText');
+  if (footer) footer.innerHTML = '© 2026 Ogow Health &nbsp;·&nbsp; EPI Analytics Dashboard &nbsp;·&nbsp; ' + projects.length + ' Projects &nbsp;·&nbsp; ' + regions.length + ' Regions &nbsp;·&nbsp; ' + facilities.length + ' Facilities &nbsp;·&nbsp; ' + monthSpanLabel() + ' &nbsp;·&nbsp; Live';
+  const live = document.getElementById('liveStatus');
+  if (live && updatedAt) live.title = 'Last updated ' + updatedAt;
+}
+
+async function loadLiveData() {
+  setLiveStatus('LIVE SHEET · Loading...');
+
+  const url = LIVE_DATA_URL + (LIVE_DATA_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+  const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+  if (!res.ok) throw new Error('Failed to load live data: HTTP ' + res.status);
+
+  const data = await res.json();
+
+  if (Array.isArray(data.months) && data.months.length) MONTHS = data.months;
+  if (Array.isArray(data.children)) CHILDREN = data.children;
+  if (Array.isArray(data.caregivers)) CAREGIVERS = data.caregivers;
+  if (Array.isArray(data.usage)) USAGE = data.usage;
+  if (data.coords && typeof data.coords === 'object' && Object.keys(data.coords).length) FACILITY_COORDS = data.coords;
+
+  ensureProjectColors();
+  ensureRegionColors();
+  S = {project:'All',region:'All',district:'All',facility:'All',month:'All'};
+  refreshDashboardChrome(data.updatedAt || '');
+  cascadeSlicers();
+  updateBreadcrumb();
+  renderAll();
+
+  const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : 'Connected';
+  setLiveStatus('LIVE SHEET · ' + updated);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// STATE
+let S = {project:'All',region:'All',district:'All',facility:'All',month:'All'};
+let activeMetric = 'child';
+
+function getDataset(metric) {
+  return metric==='child' ? CHILDREN : metric==='carer' ? CAREGIVERS : USAGE;
+}
+function getFiltered(metric) {
+  return getDataset(metric).filter(r=>{
+    if(S.project !=='All' && r.project !==S.project)  return false;
+    if(S.region  !=='All' && r.region  !==S.region)   return false;
+    if(S.district!=='All' && r.district!==S.district) return false;
+    if(S.facility!=='All' && r.facility!==S.facility) return false;
+    return true;
+  });
+}
+function getVal(row, mIdx) {
+  return mIdx!==null ? (row.v[mIdx]||0) : row.v.reduce((a,b)=>a+(b||0),0);
+}
+function monthTotals(rows) {
+  return MONTHS.map((_,i)=> rows.reduce((s,r)=>s+(r.v[i]||0),0));
+}
+
+// ════════════════════════════════════════════════════════════════
+// PROJECT PILL SLICER
+// ════════════════════════════════════════════════════════════════
+function setProjPill(val) {
+  S.project = val;
+  styleProjectPills();
+  cascadeSlicers();
+  renderAll();
+  updateBreadcrumb();
+}
+
+// ════════════════════════════════════════════════════════════════
+// SLICERS
+// ════════════════════════════════════════════════════════════════
+function cascadeSlicers() {
+  // Regions
+  const regs = [...new Set(CHILDREN.filter(r=>S.project==='All'||r.project===S.project).map(r=>r.region))].sort();
+  const dSR = document.getElementById('selRegion');
+  const pR  = dSR.value;
+  dSR.innerHTML = '<option value="All">All Regions</option>';
+  regs.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;dSR.appendChild(o);});
+  if(regs.includes(pR)) dSR.value=pR; else dSR.value='All';
+  S.region = dSR.value;
+  // Districts
+  const dists = [...new Set(CHILDREN.filter(r=>(S.project==='All'||r.project===S.project)&&(S.region==='All'||r.region===S.region)).map(r=>r.district))].sort();
+  const dSD = document.getElementById('selDistrict');
+  const pD  = dSD.value;
+  dSD.innerHTML = '<option value="All">All Districts</option>';
+  dists.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;dSD.appendChild(o);});
+  if(dists.includes(pD)) dSD.value=pD; else dSD.value='All';
+  S.district = dSD.value;
+  // Facilities
+  const facs = [...new Set(CHILDREN.filter(r=>{
+    if(S.project !=='All'&&r.project !==S.project)  return false;
+    if(S.region  !=='All'&&r.region  !==S.region)   return false;
+    if(S.district!=='All'&&r.district!==S.district) return false;
+    return true;
+  }).map(r=>r.facility))].sort();
+  const dSF = document.getElementById('selFacility');
+  const pF  = dSF.value;
+  dSF.innerHTML = '<option value="All">All Facilities</option>';
+  facs.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;dSF.appendChild(o);});
+  if(facs.includes(pF)) dSF.value=pF; else dSF.value='All';
+  S.facility = dSF.value;
+}
+function applyFilters() {
+  cascadeSlicers();
+  S.region   = document.getElementById('selRegion').value;
+  S.district = document.getElementById('selDistrict').value;
+  S.facility = document.getElementById('selFacility').value;
+  S.month    = document.getElementById('selMonth').value;
+  renderAll();
+  updateBreadcrumb();
+}
+function resetFilters() {
+  S={project:'All',region:'All',district:'All',facility:'All',month:'All'};
+  // Reset pills
+  document.querySelectorAll('#pillProject .pill').forEach(p=>{
+    p.className='pill'+(p.dataset.val==='All'?' active-all':'');
+  });
+  ['selRegion','selDistrict','selFacility','selMonth'].forEach(id=>document.getElementById(id).value='All');
+  cascadeSlicers(); renderAll(); updateBreadcrumb();
+}
+function setMetric(m) {
+  activeMetric=m;
+  ['child','carer','usage'].forEach(x=>{
+    const el=document.getElementById('tab-'+x);
+    el.className='mtab'+(m===x?' active-'+x:'');
+  });
+  renderAll();
+}
+
+// ════════════════════════════════════════════════════════════════
+// BREADCRUMB
+// ════════════════════════════════════════════════════════════════
+function updateBreadcrumb() {
+  let bc=`<span class="crumb" onclick="drillUp('all')">All Projects</span>`;
+  if(S.project!=='All') bc+=`<span class="sep">›</span><span class="crumb" onclick="drillUp('project')">${S.project}</span>`;
+  if(S.region !=='All') bc+=`<span class="sep">›</span><span class="crumb" onclick="drillUp('region')">${S.region}</span>`;
+  if(S.district!=='All')bc+=`<span class="sep">›</span><span class="crumb" onclick="drillUp('district')">${S.district}</span>`;
+  if(S.facility!=='All')bc+=`<span class="sep">›</span><span class="active">${S.facility}</span>`;
+  document.getElementById('breadcrumb').innerHTML=bc;
+}
+function drillUp(level) {
+  if(level==='all')      { S.project=S.region=S.district=S.facility='All';
+    styleProjectPills();
+    ['selRegion','selDistrict','selFacility'].forEach(id=>document.getElementById(id).value='All'); }
+  else if(level==='project'){ S.region=S.district=S.facility='All';
+    ['selRegion','selDistrict','selFacility'].forEach(id=>document.getElementById(id).value='All'); }
+  else if(level==='region') { S.district=S.facility='All';
+    ['selDistrict','selFacility'].forEach(id=>document.getElementById(id).value='All'); }
+  else if(level==='district'){ S.facility='All';
+    document.getElementById('selFacility').value='All'; }
+  cascadeSlicers(); renderAll(); updateBreadcrumb();
+}
+
+// ════════════════════════════════════════════════════════════════
+// PLOTLY BASE CONFIG
+// ════════════════════════════════════════════════════════════════
+const PL = {
+  paper_bgcolor:'transparent', plot_bgcolor:'transparent',
+  font:{family:'Segoe UI',color:'#e8f0fe',size:12},
+  margin:{t:10,b:38,l:52,r:16},
+  xaxis:{gridcolor:'#1e2d45',zerolinecolor:'#1e2d45',tickfont:{color:'#7a8fb5',size:10}},
+  yaxis:{gridcolor:'#1e2d45',zerolinecolor:'#1e2d45',tickfont:{color:'#7a8fb5',size:10}},
+  legend:{bgcolor:'transparent',font:{color:'#e8f0fe',size:11}},
+  hoverlabel:{bgcolor:'#162032',bordercolor:'#1e2d45',font:{color:'#e8f0fe',size:12}},
+};
+const PC = {responsive:true,displayModeBar:false};
+
+function metricColor() { return activeMetric==='child'?'#a0d7d1':activeMetric==='carer'?'#5fbfb8':'#f5c842'; }
+function metricLabel() { return activeMetric==='child'?'Children':activeMetric==='carer'?'Caregivers':'Avg Days/Fac'; }
+
+// ════════════════════════════════════════════════════════════════
+// KPIs
+// ════════════════════════════════════════════════════════════════
+function renderKPIs() {
+  const mIdx = S.month==='All'?null:parseInt(S.month);
+  const fc = getFiltered('child'), fg = getFiltered('carer'), fu = getFiltered('usage');
+  const childTot = fc.reduce((s,r)=>s+getVal(r,mIdx),0);
+  const carerTot = fg.reduce((s,r)=>s+getVal(r,mIdx),0);
+  // Avg Days / Facility — correct calculation
+  // For each facility: compute its own per-month or cumulative avg, then average across facilities
+  const avgUsage = (()=>{
+    if(mIdx!==null){
+      // Single month: average usage days across facilities that have >0 usage
+      const vals = fu.map(r=>r.v[mIdx]||0).filter(v=>v>0);
+      return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : '0.0';
+    } else {
+      // All months: for each facility compute its own mean across active months, then average those
+      const facAvgs = fu.map(r=>{
+        const total = r.v.reduce((a,b)=>a+(b||0),0);
+        const activeM = r.v.filter(v=>v>0).length;
+        return activeM>0 ? total/activeM : 0;
+      }).filter(v=>v>0);
+      return facAvgs.length ? (facAvgs.reduce((a,b)=>a+b,0)/facAvgs.length).toFixed(1) : '0.0';
+    }
+  })();
+  const activeFac = fu.filter(r=>mIdx!==null?r.v[mIdx]>0:r.v.some(v=>v>0)).length;
+  const cTotals   = monthTotals(fc);
+  const peak      = MONTHS[cTotals.indexOf(Math.max(...cTotals))];
+  const first     = fc.reduce((s,r)=>s+(r.v[0]||0),0), last=fc.reduce((s,r)=>s+(r.v[3]||0),0);
+  const chg       = first>0?Math.round((last-first)/first*100):0;
+  const active    = fc.filter(r=>r.v.some(v=>v>0)).length;
+
+  document.getElementById('kpi-child').textContent      = childTot.toLocaleString();
+  document.getElementById('kpi-child-sub').textContent  = mIdx!==null?MONTHS[mIdx]:'4-Month Cumulative';
+  document.getElementById('kpi-carer').textContent      = carerTot.toLocaleString();
+  document.getElementById('kpi-carer-sub').textContent  = mIdx!==null?MONTHS[mIdx]:'4-Month Cumulative';
+  document.getElementById('kpi-usage').textContent      = avgUsage;
+  document.getElementById('kpi-usage-sub').textContent  = (mIdx!==null?MONTHS[mIdx]:'All Months')+` · ${activeFac} fac.`;
+  document.getElementById('kpi-peak').textContent       = peak;
+  document.getElementById('kpi-peak-sub').textContent   = `${Math.max(...cTotals).toLocaleString()} children`;
+  document.getElementById('kpi-change').textContent     = `${chg>0?'+':''}${chg}%`;
+  document.getElementById('kpi-change-sub').textContent = mIdx!==null?MONTHS[mIdx]:'Dec → Mar (children)';
+  document.getElementById('kpi-fac').textContent        = `${active}`;
+  document.getElementById('kpi-fac-sub').textContent    = `of ${fc.length} facilities`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// TREND CHART
+// ════════════════════════════════════════════════════════════════
+function renderTrend() {
+  const mIdx = S.month==='All'?null:parseInt(S.month);
+  const fc=getFiltered('child'), fg=getFiltered('carer');
+  const xs = mIdx!==null?[MONTHS[mIdx]]:MONTHS;
+  const mkLine = (rows,color,name) => {
+    const ys=xs.map((_,i)=>{const mi=mIdx!==null?mIdx:i; return rows.reduce((s,r)=>s+(r.v[mi]||0),0);});
+    return {x:xs,y:ys,name,type:'scatter',mode:'lines+markers',
+      line:{color,width:2.8},marker:{size:8,color,line:{color:'#0b0f18',width:2}},
+      fill:'tozeroy',fillcolor:color+'18',
+      hovertemplate:`<b>${name}</b><br>%{x}: %{y:,}<extra></extra>`};
+  };
+  const traces = activeMetric==='usage'
+    ? [mkLine(getFiltered('usage'),'#f5c842','Avg Days/Fac')]
+    : [mkLine(fc,'#a0d7d1','Children'), mkLine(fg,'#5fbfb8','Caregivers')];
+  document.getElementById('trendTitle').textContent =
+    activeMetric==='usage' ? '📱 Monthly Trend — Avg Dashboard Days / Facility'
+    : '📈 Monthly Trend — Children vs Caregivers';
+  Plotly.react('chartTrend', traces, {...PL,
+    showlegend:traces.length>1,
+    yaxis:{...PL.yaxis,title:{text:metricLabel(),font:{color:'#7a8fb5',size:11}}},
+    margin:{t:10,b:35,l:55,r:16}
+  }, PC);
+}
+
+// ════════════════════════════════════════════════════════════════
+// DONUT
+// ════════════════════════════════════════════════════════════════
+function renderDonut() {
+  const mIdx = S.month==='All'?null:parseInt(S.month);
+  const ds = getFiltered(activeMetric);
+  const regs = getRegions(ds);
+  const vals = regs.map(r=>ds.filter(x=>x.region===r).reduce((s,x)=>s+getVal(x,mIdx),0));
+  const filtered = regs.map((r,i)=>({r:r,v:vals[i]})).filter(x=>x.v>0);
+  const labels = filtered.map(x=>x.r);
+  const values = filtered.map(x=>x.v);
+  const grand = values.reduce((a,b)=>a+b,0);
+  document.getElementById('donutTitle').textContent='🍩 Regional Share — '+(activeMetric==='usage'?'Avg Days/Fac':metricLabel());
+  if(!labels.length){ Plotly.purge('chartDonut'); return; }
+  Plotly.react('chartDonut',[{
+    labels:labels, values:values, type:'pie', hole:0.56,
+    marker:{colors:labels.map(r=>RCOL[r]),line:{color:'#0b0f18',width:3}},
+    textfont:{color:'#0b0f18',size:11,weight:'bold'},
+    hovertemplate:'<b>%{label}</b><br>%{value:,}<br>%{percent}<extra></extra>',
+    textinfo:'percent',
+  }],{...PL,showlegend:true,
+    legend:{...PL.legend,orientation:'v',x:1.05,y:0.5,xanchor:'left'},
+    margin:{t:10,b:10,l:10,r:80},
+    annotations:[{text:`<b>${grand.toLocaleString()}</b>`,x:0.5,y:0.5,showarrow:false,font:{color:'#e8f0fe',size:15}}]
+  },PC);
+  document.getElementById('chartDonut').on('plotly_click',d=>{
+    const reg=d.points[0].label;
+    document.getElementById('selRegion').value=reg;
+    applyFilters();
+    showDrillPanel('region',reg);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// STACKED BAR
+// ════════════════════════════════════════════════════════════════
+function renderStack() {
+  const mIdx = S.month==='All'?null:parseInt(S.month);
+  const ds=getFiltered(activeMetric);
+  const xs=mIdx!==null?[MONTHS[mIdx]]:MONTHS;
+  const regs=getRegions(ds);
+  const traces=regs.map(reg=>{
+    const rows=ds.filter(r=>r.region===reg);
+    const ys=xs.map((_,i)=>{const mi=mIdx!==null?mIdx:i; return rows.reduce((s,r)=>s+(r.v[mi]||0),0);});
+    return {x:xs,y:ys,name:reg,type:'bar',marker:{color:RCOL[reg],opacity:.88},
+      text:ys.map(v=>v>40?v.toLocaleString():''),textposition:'inside',textfont:{color:'#0b0f18',size:9,weight:'bold'},
+      hovertemplate:`<b>${reg}</b><br>%{x}: %{y:,}<extra></extra>`};
+  });
+  document.getElementById('stackTitle').textContent = `📊 Regional Breakdown — ${metricLabel()}`;
+  Plotly.react('chartStack',traces,{...PL,barmode:'stack',showlegend:true,
+    yaxis:{...PL.yaxis,title:{text:metricLabel(),font:{color:'#7a8fb5',size:11}}},
+    margin:{t:10,b:35,l:55,r:16}
+  },PC);
+  document.getElementById('chartStack').on('plotly_click',d=>{
+    const reg=d.points[0].data.name;
+    document.getElementById('selRegion').value=reg;
+    applyFilters();
+    showDrillPanel('region',reg);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// USAGE CHART — Avg Days / Facility (always usage data)
+// ════════════════════════════════════════════════════════════════
+function renderUsage() {
+  const projs=getProjects(USAGE);
+  const traces=projs.map(proj=>{
+    if(S.project!=='All' && S.project!==proj) return null;
+    const rows=USAGE.filter(r=>
+      r.project===proj &&
+      (S.region==='All'||r.region===S.region)&&
+      (S.district==='All'||r.district===S.district)&&
+      (S.facility==='All'||r.facility===S.facility)
+    );
+    if(!rows.length) return null;
+    const ys=MONTHS.map((_,mi)=>{
+      const activeRows=rows.filter(r=>r.v[mi]>0);
+      if(!activeRows.length) return 0;
+      const total=activeRows.reduce((a,b)=>a+(b.v[mi]||0),0);
+      return parseFloat((total/activeRows.length).toFixed(1));
+    });
+    const c = PCOL[proj] || '#a0d7d1';
+    return {x:MONTHS,y:ys,name:proj,type:'scatter',mode:'lines+markers',
+      line:{color:c,width:2.5},marker:{size:8,color:c,line:{color:'#0b0f18',width:2}},
+      fill:'tozeroy',fillcolor:c+'18',
+      hovertemplate:`<b>${proj}</b><br>%{x}: %{y} avg days/facility<extra></extra>`};
+  }).filter(Boolean);
+  if(!traces.length){Plotly.purge('chartUsage');return;}
+  Plotly.react('chartUsage',traces,{...PL,showlegend:true,
+    yaxis:{...PL.yaxis,title:{text:'Avg Days / Facility',font:{color:'#7a8fb5',size:11}}},
+    margin:{t:10,b:35,l:62,r:16}
+  },PC);
+}
+
+// ════════════════════════════════════════════════════════════════
+// PROJECT COMPARISON
+// ════════════════════════════════════════════════════════════════
+function renderProject() {
+  const mIdx = S.month==='All'?null:parseInt(S.month);
+  const ds=getFiltered(activeMetric);
+  const projs=getProjects(ds);
+  const xs=mIdx!==null?[MONTHS[mIdx]]:MONTHS;
+  const traces=projs.map(proj=>{
+    const rows=ds.filter(r=>r.project===proj);
+    const ys=xs.map((_,i)=>{const mi=mIdx!==null?mIdx:i; return rows.reduce((s,r)=>s+(r.v[mi]||0),0);});
+    const c = PCOL[proj] || '#a0d7d1';
+    return {x:xs,y:ys,name:proj,type:'bar',marker:{color:c,opacity:.88},
+      text:ys.map(v=>v>20?v.toLocaleString():''),textposition:'inside',textfont:{color:'#e8f0fe',size:9,weight:'bold'},
+      hovertemplate:`<b>${proj}</b><br>%{x}: %{y:,}<extra></extra>`};
+  });
+  document.getElementById('projTitle').textContent=`⚡ Project Comparison — ${metricLabel()}`;
+  Plotly.react('chartProject',traces,{...PL,barmode:'group',showlegend:true,
+    yaxis:{...PL.yaxis,title:{text:metricLabel(),font:{color:'#7a8fb5',size:11}}},
+    margin:{t:10,b:35,l:55,r:16}
+  },PC);
+  document.getElementById('chartProject').on('plotly_click',d=>{
+    const proj=d.points[0].data.name;
+    setProjPill(proj);
+    showDrillPanel('project',proj);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// MOM CHANGE
+// ════════════════════════════════════════════════════════════════
+function renderMoM() {
+  const ds=getFiltered(activeMetric);
+  const grpKey = S.region!=='All' ? 'project' : 'region';
+  const groups = grpKey==='project' ? getProjects(ds) : getRegions(ds);
+  const periods = MONTHS.slice(0,-1).map((m,i)=>`${shortMonth(m)}→${shortMonth(MONTHS[i+1])}`);
+  const traces=groups.map(g=>{
+    const rows=ds.filter(r=>r[grpKey]===g);
+    const tots=MONTHS.map((_,i)=>rows.reduce((s,r)=>s+(r.v[i]||0),0));
+    const mom=MONTHS.slice(0,-1).map((_,i)=>tots[i]>0?Math.round((tots[i+1]-tots[i])/tots[i]*100):0);
+    return {x:periods,y:mom,name:g,type:'bar',
+      marker:{color:mom.map(v=>v>=0?'#5fbfb8':'#f95f62'),opacity:.88},
+      text:mom.map(v=>`${v>0?'+':''}${v}%`),
+      textposition:'outside',
+      textfont:{color:'#e8f0fe',size:12,family:'Segoe UI',weight:'bold'},
+      constraintext:'none',
+      cliponaxis:false,
+      hovertemplate:`<b>${g}</b><br>%{x}: %{y}%<extra></extra>`};
+  });
+  document.getElementById('momHint').textContent=grpKey==='project'?'By project':'By region';
+  document.getElementById('momTitle').textContent='📉 Month-on-Month % Change — '+metricLabel();
+  Plotly.react('chartMoM',traces,{
+    ...PL,
+    barmode:'group',
+    showlegend:false,
+    yaxis:{
+      ...PL.yaxis,
+      title:{text:'% Change',font:{color:'#7a8fb5',size:11}},
+      zeroline:true,zerolinecolor:'#a0d7d155',zerolinewidth:2,
+      autorange:true,
+    },
+    xaxis:{
+      ...PL.xaxis,
+      tickfont:{color:'#e8f0fe',size:11},
+    },
+    margin:{t:52,b:42,l:55,r:42},
+    uniformtext:{mode:false},
+    shapes:[{type:'line',x0:-0.5,x1:Math.max(0,periods.length-0.5),y0:0,y1:0,line:{color:'#7a8fb5',width:1,dash:'dot'}}]
+  },PC);
+}
+
+// ════════════════════════════════════════════════════════════════
+// FACILITY BAR — LOCKED TO CHILDREN
+// ════════════════════════════════════════════════════════════════
+function renderFacBar() {
+  const mIdx=S.month==='All'?null:parseInt(S.month);
+  // Respond to child OR carer metric (not usage)
+  const barMetric = activeMetric==='usage'?'child':activeMetric;
+  const barLabel  = barMetric==='child'?'Children':'Caregivers';
+  const ds=getFiltered(barMetric);
+  document.getElementById('facBarTitle').textContent=`🏥 Top Facilities — ${barLabel}`;
+  document.getElementById('facBarLockBadge').textContent=barMetric==='child'?'👶 Children':'🤲 Caregivers';
+  document.getElementById('facSectionLabel').textContent='🏥 Facility Performance — '+barLabel;
+  document.getElementById('tableTitle').textContent='📋 All Facilities — '+barLabel+' (Click row to drill down)';
+  const sorted=[...ds].map(r=>({...r,total:getVal(r,mIdx)})).sort((a,b)=>a.total-b.total);
+  const top=sorted.slice(-16);
+  Plotly.react('chartFacBar',[{
+    y:top.map(r=>r.facility.length>24?r.facility.substring(0,22)+'…':r.facility),
+    x:top.map(r=>r.total), type:'bar', orientation:'h',
+    marker:{color:top.map((r,i)=>{
+      // Green=highest, Red=lowest — gradient by rank position
+      const ratio=i/(Math.max(top.length-1,1)); // 0=lowest,1=highest
+      // Interpolate Red(#f95f62) → Orange(#f5c842) → Green(#5fbfb8)
+      if(ratio<0.5){
+        const t=ratio*2;
+        const r2=Math.round(0xf9+t*(0xf5-0xf9)),g2=Math.round(0x5f+t*(0xa6-0x5f)),b2=Math.round(0x62+t*(0x23-0x62));
+        return `rgb(${r2},${g2},${b2})`;
+      } else {
+        const t=(ratio-0.5)*2;
+        const r2=Math.round(0xf5+t*(0x22-0xf5)),g2=Math.round(0xa6+t*(0xd3-0xa6)),b2=Math.round(0x23+t*(0xa5-0x23));
+        return `rgb(${r2},${g2},${b2})`;
+      }
+    }),opacity:.90},
+    text:top.map(r=>r.total.toLocaleString()), textposition:'outside', textfont:{color:'#e8f0fe',size:9},
+    hovertemplate:'<b>%{y}</b><br>%{x:,} children<extra></extra>',
+  }],{...PL,
+    xaxis:{...PL.xaxis,title:{text:'Children Onboarded',font:{color:'#7a8fb5',size:11}}},
+    yaxis:{...PL.yaxis,tickfont:{color:'#e8f0fe',size:9},automargin:true},
+    margin:{t:10,b:40,l:170,r:58},showlegend:false
+  },PC);
+  // Drill-down on click
+  document.getElementById('chartFacBar').on('plotly_click',d=>{
+    const truncName = d.points[0].y;
+    const match = CHILDREN.find(r=>r.facility===truncName || r.facility.startsWith(truncName.replace('…','')));
+    if(match){
+      document.getElementById('selFacility').value=match.facility;
+      applyFilters();
+      showDrillPanel('facility',match.facility);
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// HEATMAP — LOCKED TO CHILDREN, GREEN=HIGH, RED=LOW
+// ════════════════════════════════════════════════════════════════
+function renderHeatmap() {
+  // Responds to Children OR Caregiver metric tab (NOT usage)
+  const heatMetric = activeMetric==='usage'?'child':activeMetric;
+  const ds = getFiltered(heatMetric);
+  const sorted=[...ds].sort((a,b)=>b.v[0]-a.v[0]).slice(0,16);
+  const hLabel = heatMetric==='child'?'children':'caregivers';
+  const hColor = heatMetric==='child'?'#a0d7d1':'#5fbfb8';
+  // Update card title dynamically
+  document.getElementById('heatTitle').textContent=
+    `🌡️ Facility Heatmap — ${heatMetric==='child'?'Children':'Caregivers'}`;
+  document.getElementById('heatLockBadge').textContent=
+    heatMetric==='child'?'👶 Children':'🤲 Caregivers';
+  Plotly.react('chartHeatmap',[{
+    z:sorted.map(r=>r.v.map(v=>v||0)),
+    x:MONTHS,
+    y:sorted.map(r=>r.facility.length>22?r.facility.substring(0,20)+'…':r.facility),
+    type:'heatmap',
+    // Green = HIGH, Red = LOW
+    colorscale:[
+      ['0',   '#f95f62'],
+      ['0.35','#f5c842'],
+      ['0.65','#ffe66d'],
+      ['1',   '#5fbfb8'],
+    ],
+    text:sorted.map(r=>r.v.map(v=>(v||0).toString())),
+    texttemplate:'%{text}',textfont:{size:9,color:'#0b0f18'},
+    hovertemplate:`<b>%{y}</b><br>%{x}: %{z:,} ${hLabel}<extra></extra>`,
+    showscale:false,
+  }],{...PL,
+    xaxis:{...PL.xaxis,side:'top',tickfont:{color:hColor,size:11}},
+    yaxis:{...PL.yaxis,tickfont:{color:'#e8f0fe',size:9},automargin:true},
+    margin:{t:35,b:10,l:165,r:16}
+  },PC);
+}
+
+// ════════════════════════════════════════════════════════════════
+// TABLE
+// ════════════════════════════════════════════════════════════════
+function sparkSVG(vals) {
+  const clean=(vals||[]).map(v=>Number(v)||0);
+  const arr=clean.length?clean:[0,0];
+  const w=55,h=20,pad=2,max=Math.max(...arr,1);
+  const step=arr.length>1?(w-2*pad)/(arr.length-1):0;
+  const pts=arr.map((v,i)=>{
+    const x=pad+i*step;
+    const y=h-pad-(v/max)*(h-2*pad);
+    return `${x},${y}`;
+  }).join(' ');
+  const first=arr[0]||0, last=arr[arr.length-1]||0;
+  const col=last>first?'#5fbfb8':last<first?'#f95f62':'#f5c842';
+  const lastPt=pts.split(' ').pop().split(',');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="2.2" fill="${col}"/></svg>`;
+}
+function getTrendInfo(vals){
+  const clean=(vals||[]).map(v=>Number(v)||0);
+  let lastActive=-1;
+  for(let i=clean.length-1;i>=0;i--){
+    if(clean[i]>0){ lastActive=i; break; }
+  }
+  if(lastActive<0){
+    return {
+      values: clean.length ? clean : [0],
+      trendMonths: clean.length ? MONTHS.slice(0, clean.length) : MONTHS.slice(0,1),
+      lastActiveIndex: -1
+    };
+  }
+  return {
+    values: clean.slice(0,lastActive+1),
+    trendMonths: MONTHS.slice(0,lastActive+1),
+    lastActiveIndex: lastActive
+  };
+}
+function getLatestDeltaInfo(vals){
+  const info=getTrendInfo(vals);
+  const arr=info.values||[];
+  if(arr.length<2){
+    return { value:null, text:'—', cls:'fl', title:'Need at least two months with data' };
+  }
+  const lastIdx=arr.length-1;
+  const prev=Number(arr[lastIdx-1])||0;
+  const curr=Number(arr[lastIdx])||0;
+  const prevMonth=info.trendMonths[lastIdx-1]||'Previous month';
+  const currMonth=info.trendMonths[lastIdx]||'Latest month';
+  if(prev<=0){
+    return { value:null, text:'—', cls:'fl', title:`${currMonth} vs ${prevMonth}: previous month is zero` };
+  }
+  const value=Math.round(((curr-prev)/prev)*100);
+  return {
+    value,
+    text:`${value>0?'+':''}${value}%`,
+    cls:value>0?'up':value<0?'dn':'fl',
+    title:`${currMonth} vs ${prevMonth}`
+  };
+}
+function renderTable() {
+  const mIdx=S.month==='All'?null:parseInt(S.month);
+  const tableMetric=activeMetric==='usage'?'child':activeMetric;
+  const tblLbl=tableMetric==='child'?'Children':'Caregivers';
+  const elT=document.getElementById('tblColTotal');  if(elT)  elT.textContent=tblLbl+' Total';
+  const elC=document.getElementById('tblColCarer');  if(elC)  elC.textContent=tableMetric==='child'?'Caregivers':'Children';
+  const fc=getFiltered('child'), fg=getFiltered('carer'), fu=getFiltered('usage');
+  const rows=[...fc].map(r=>{
+    const cg=fg.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
+    const ug=fu.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
+    const childTotal=getVal(r,mIdx), carerTotal=getVal(cg,mIdx);
+    const usageAvg = (()=>{
+      if(mIdx!==null) return (Number(ug.v[mIdx])||0).toFixed(1);
+      const nums=(ug.v||[]).map(v=>Number(v)||0);
+      const am=nums.filter(v=>v>0).length;
+      const tot=nums.reduce((a,b)=>a+b,0);
+      return am>0 ? (tot/am).toFixed(1) : '0.0';
+    })();
+    const metricRow=tableMetric==='carer'?cg:r;
+    const trendInfo=getTrendInfo(metricRow.v||[]);
+    const deltaInfo=getLatestDeltaInfo(metricRow.v||[]);
+    return {
+      ...r,
+      childTotal,
+      carerTotal,
+      usageAvg,
+      trendInfo,
+      deltaInfo,
+      metricVals:(metricRow.v||[]).map(v=>Number(v)||0)
+    };
+  }).sort((a,b)=>tableMetric==='carer'?b.carerTotal-a.carerTotal:b.childTotal-a.childTotal);
+  const pcls={'GCC/CHIC':'tag tag-gcc','IDRF-PL':'tag tag-idrf'};
+  const allVols=rows.map(x=>x.childTotal+x.carerTotal);
+  const maxVol=Math.max(...allVols,1);
+  document.getElementById('tableBody').innerHTML=rows.map(r=>{
+    const activeRowVals=r.metricVals;
+    const vals=mIdx!==null
+      ? MONTHS.map((_,i)=> i===mIdx ? `<td>${(activeRowVals[i]||0).toLocaleString()}</td>` : '<td>—</td>').join('')
+      : activeRowVals.map(v=>`<td>${(v||0).toLocaleString()}</td>`).join('');
+    const escapedFac = encodeURIComponent(String(r.facility));
+    const serviceVol = r.childTotal + r.carerTotal;
+    const ratio = serviceVol/maxVol;
+    const rowAccent = ratio>0.6?'#5fbfb8':ratio>0.25?'#f5c842':'#f95f62';
+    const primVal=tableMetric==='carer'?r.carerTotal:r.childTotal;
+    const secVal=tableMetric==='carer'?r.childTotal:r.carerTotal;
+    const trendTitle = r.trendInfo.trendMonths && r.trendInfo.trendMonths.length
+      ? `Trend: ${r.trendInfo.trendMonths.join(' → ')}`
+      : 'Trend unavailable';
+    return `<tr onclick="drillFromTable(decodeURIComponent('${escapedFac}'))" style="cursor:pointer;border-left:3px solid ${rowAccent};">
+      <td style="color:${rowAccent};font-weight:600;">${r.facility}</td>
+      <td><span class="${pcls[r.project]||'tag'}">${r.project}</span></td>
+      <td style="color:${RCOL[r.region]}">${r.region}</td>
+      <td style="color:#7a8fb5">${r.district}</td>
+      ${vals}
+      <td style="font-weight:900;color:${tableMetric==='child'?'#a0d7d1':'#5fbfb8'}">${primVal.toLocaleString()}</td>
+      <td style="color:${tableMetric==='carer'?'#a0d7d1':'#5fbfb8'}">${secVal.toLocaleString()}</td>
+      <td style="color:#f5c842">${r.usageAvg}</td>
+      <td title="${trendTitle}"><div class="spark-cell">${sparkSVG(r.trendInfo.values)}</div></td>
+      <td class="${r.deltaInfo.cls}" title="${r.deltaInfo.title}">${r.deltaInfo.text}</td>
+    </tr>`;
+  }).join('');
+}
+
+// Table row drill-down helper
+function drillFromTable(facName) {
+  document.getElementById('selFacility').value = facName;
+  applyFilters();
+  showDrillPanel('facility', facName);
+}
+
+// ════════════════════════════════════════════════════════════════
+// DRILL PANEL
+// ════════════════════════════════════════════════════════════════
+function showDrillPanel(type, name) {
+  const panel=document.getElementById('drillPanel');
+  panel.style.display='block';
+  let rows_c,rows_g,rows_u,color;
+  if(type==='project') {
+    rows_c=CHILDREN.filter(r=>r.project===name);
+    rows_g=CAREGIVERS.filter(r=>r.project===name);
+    rows_u=USAGE.filter(r=>r.project===name);
+    color=PCOL[name]||'#a0d7d1';
+    document.getElementById('dpTitle').innerHTML=`<span style="color:${color}">${name}</span>`;
+    document.getElementById('dpSub').textContent=`${rows_c.length} facilities`;
+  } else if(type==='region') {
+    rows_c=CHILDREN.filter(r=>r.region===name&&(S.project==='All'||r.project===S.project));
+    rows_g=CAREGIVERS.filter(r=>r.region===name&&(S.project==='All'||r.project===S.project));
+    rows_u=USAGE.filter(r=>r.region===name&&(S.project==='All'||r.project===S.project));
+    color=RCOL[name]||'#a0d7d1';
+    document.getElementById('dpTitle').innerHTML=`<span style="color:${color}">${name}</span> Region`;
+    document.getElementById('dpSub').textContent=`${rows_c.length} facilities`;
+  } else {
+    rows_c=CHILDREN.filter(r=>r.facility===name);
+    rows_g=CAREGIVERS.filter(r=>r.facility===name);
+    rows_u=USAGE.filter(r=>r.facility===name);
+    color=RCOL[rows_c[0]?.region]||'#a0d7d1';
+    document.getElementById('dpTitle').innerHTML=`<span style="color:${color}">${name}</span>`;
+    document.getElementById('dpSub').textContent=`${rows_c[0]?.project||''} · ${rows_c[0]?.region||''} · ${rows_c[0]?.district||''}`;
+  }
+  const cT=MONTHS.map((_,i)=>rows_c.reduce((s,r)=>s+(r.v[i]||0),0));
+  const gT=MONTHS.map((_,i)=>rows_g.reduce((s,r)=>s+(r.v[i]||0),0));
+  const uAvg=MONTHS.map((_,i)=>{
+    const activeRows=rows_u.filter(r=>r.v[i]>0);
+    return activeRows.length?(activeRows.reduce((a,b)=>a+(b.v[i]||0),0)/activeRows.length).toFixed(1):0;
+  });
+  const grand_c=cT.reduce((a,b)=>a+b,0), grand_g=gT.reduce((a,b)=>a+b,0);
+  const uNums=uAvg.map(Number).filter(v=>v>0);
+  const avgU=uNums.length?(uNums.reduce((a,b)=>a+b,0)/uNums.length).toFixed(1):'0.0';
+  const chg_c=cT[0]>0?Math.round((cT[3]-cT[0])/cT[0]*100):0;
+  document.getElementById('dpKpis').innerHTML=`
+    <div class="dp-kpi"><div class="lbl">👶 Children</div><div class="val" style="color:#a0d7d1">${grand_c.toLocaleString()}</div></div>
+    <div class="dp-kpi"><div class="lbl">🤲 Caregivers</div><div class="val" style="color:#5fbfb8">${grand_g.toLocaleString()}</div></div>
+    <div class="dp-kpi"><div class="lbl">📱 Avg Days/Fac</div><div class="val" style="color:#f5c842">${avgU}</div></div>
+    <div class="dp-kpi"><div class="lbl">Δ Change</div><div class="val" style="color:${chg_c>=0?'#5fbfb8':'#f95f62'}">${chg_c>0?'+':''}${chg_c}%</div></div>
+  `;
+  // Children vs Caregivers mini chart
+  Plotly.react('dpChart',[
+    {x:MONTHS,y:cT,name:'Children',type:'scatter',mode:'lines+markers',
+      line:{color:'#a0d7d1',width:2.5},marker:{size:7,color:'#a0d7d1',line:{color:'#0b0f18',width:1.5}},
+      fill:'tozeroy',fillcolor:'#a0d7d118'},
+    {x:MONTHS,y:gT,name:'Caregivers',type:'scatter',mode:'lines+markers',
+      line:{color:'#5fbfb8',width:2.5},marker:{size:7,color:'#5fbfb8',line:{color:'#0b0f18',width:1.5}},
+      fill:'tozeroy',fillcolor:'#5fbfb818'},
+  ],{...PL,showlegend:true,margin:{t:5,b:30,l:45,r:10},
+    xaxis:{...PL.xaxis,tickfont:{color:'#7a8fb5',size:9}},
+    yaxis:{...PL.yaxis,tickfont:{color:'#7a8fb5',size:9}}},PC);
+  // Usage mini chart (Avg Days/Facility)
+  Plotly.react('dpChart2',[{
+    x:MONTHS,y:uAvg.map(Number),name:'Avg Days/Fac',type:'bar',
+    marker:{color:'#f5c842',opacity:.8},
+    text:uAvg, textposition:'outside', textfont:{color:'#e8f0fe',size:9},
+    hovertemplate:'%{x}: %{y} avg days/fac<extra></extra>',
+  }],{...PL,showlegend:false,margin:{t:5,b:30,l:50,r:10},
+    xaxis:{...PL.xaxis,tickfont:{color:'#7a8fb5',size:9}},
+    yaxis:{...PL.yaxis,tickfont:{color:'#7a8fb5',size:9},title:{text:'Avg Days/Fac',font:{color:'#7a8fb5',size:10}}}},PC);
+  // Table: facility breakdown or monthly breakdown
+  if(type==='region'||type==='project') {
+    const fRows=[...rows_c].sort((a,b)=>b.v.reduce((s,v)=>s+v,0)-a.v.reduce((s,v)=>s+v,0));
+    document.getElementById('dpTable').innerHTML=`
+      <div style="font-size:11px;font-weight:700;color:#7a8fb5;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Facility Breakdown — Click row for details</div>
+      <table><thead><tr><th>Facility</th><th>Dec</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Total</th><th>Avg Days/Fac</th></tr></thead>
+      <tbody>${fRows.map(r=>{
+        const t=r.v.reduce((a,b)=>a+b,0);
+        const ug=rows_u.find(x=>x.facility===r.facility)||{v:[0,0,0,0]};
+        const _am=ug.v.filter(v=>v>0).length;
+        const uavg=_am>0?(ug.v.reduce((a,b)=>a+(b||0),0)/_am).toFixed(1):'0.0';
+        const ef=r.facility.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+        return `<tr onclick="showDrillPanel('facility','${ef}');event.stopPropagation();" style="cursor:pointer;">
+          <td style="color:${color}">${r.facility}</td>
+          ${r.v.map(v=>`<td>${v}</td>`).join('')}
+          <td style="font-weight:800">${t}</td>
+          <td style="color:#f5c842">${uavg}</td></tr>`;
+      }).join('')}</tbody></table>`;
+  } else {
+    const mData=MONTHS.map((m,i)=>({m,c:cT[i],g:gT[i],u:uAvg[i]}));
+    document.getElementById('dpTable').innerHTML=`
+      <div style="font-size:11px;font-weight:700;color:#7a8fb5;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Monthly Breakdown</div>
+      <table><thead><tr><th>Month</th><th>Children</th><th>Caregivers</th><th>Avg Days/Fac</th><th>Δ Children</th></tr></thead>
+      <tbody>${mData.map((d,i)=>{
+        const prev=i>0?mData[i-1].c:null;
+        const chg2=prev!=null&&prev>0?Math.round((d.c-prev)/prev*100):null;
+        const cls2=chg2==null?'fl':chg2>=0?'up':'dn';
+        return `<tr><td style="color:${color}">${d.m}</td>
+          <td style="color:#a0d7d1">${d.c}</td>
+          <td style="color:#5fbfb8">${d.g}</td>
+          <td style="color:#f5c842">${d.u}</td>
+          <td class="${cls2}">${chg2==null?'—':(chg2>0?'+':'')+chg2+'%'}</td></tr>`;
+      }).join('')}</tbody></table>`;
+  }
+}
+function closeDrill(){document.getElementById('drillPanel').style.display='none';}
+
+// ════════════════════════════════════════════════════════════════
+// DATA EXPORT
+// ════════════════════════════════════════════════════════════════
+function buildExportRows() {
+  const mIdx=S.month==='All'?null:parseInt(S.month);
+  const tableMetric=activeMetric==='usage'?'child':activeMetric;
+  const metricLabel=tableMetric==='child'?'Children':'Caregivers';
+  const fc=getFiltered('child'), fg=getFiltered('carer'), fu=getFiltered('usage');
+  return fc.map(r=>{
+    const cg=fg.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
+    const ug=fu.find(x=>x.facility===r.facility)||{v:new Array(MONTHS.length).fill(0)};
+    const childTotal=getVal(r,mIdx), carerTotal=getVal(cg,mIdx);
+    const usageAvg=(()=>{
+      if(mIdx!==null) return (Number(ug.v[mIdx])||0).toFixed(1);
+      const nums=(ug.v||[]).map(v=>Number(v)||0);
+      const am=nums.filter(v=>v>0).length;
+      const tot=nums.reduce((a,b)=>a+b,0);
+      return am>0?(tot/am).toFixed(1):'0.0';
+    })();
+    const metricVals=(tableMetric==='carer'?cg.v:r.v).map(v=>Number(v)||0);
+    const trendInfo=getTrendInfo(metricVals);
+    const deltaInfo=getLatestDeltaInfo(metricVals);
+    const base={
+      Project:r.project,
+      Region:r.region,
+      District:r.district,
+      Facility:r.facility,
+      'Total Children':childTotal,
+      'Total Caregivers':carerTotal,
+      'Avg Days/Fac':usageAvg,
+      'Trend Metric':metricLabel,
+      'Trend Months':(trendInfo.trendMonths||[]).join(' | '),
+      'Trend Values':(trendInfo.values||[]).join(' | ')
+    };
+    base['Latest Δ% (' + deltaInfo.title + ')']=deltaInfo.text;
+    if(mIdx!==null) {
+      base[MONTHS[mIdx]+' Children']=Number(r.v[mIdx])||0;
+      base[MONTHS[mIdx]+' Caregivers']=Number(cg.v[mIdx])||0;
+      base[MONTHS[mIdx]+' Avg Days/Fac']=Number(ug.v[mIdx])||0;
+      return base;
+    }
+    MONTHS.forEach((m,i)=>{
+      base[m+' Children']=Number(r.v[i])||0;
+      base[m+' Caregivers']=Number(cg.v[i])||0;
+      base[m+' Avg Days/Fac']=Number(ug.v[i])||0;
+    });
+    return base;
+  });
+}
+
+function exportCSV() {
+  const rows = buildExportRows();
+  if(!rows.length) return;
+  const headers = Object.keys(rows[0]);
+  const csvLines = [headers.join(','),...rows.map(r=>headers.map(h=>{
+    const v=String(r[h]??'');
+    return v.includes(',')||v.includes('"')?`"${v.replace(/"/g,'""')}"`:v;
+  }).join(','))];
+  const blob=new Blob([csvLines.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='Children_Onboarding_Export.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportExcel() {
+  const rows = buildExportRows();
+  if(!rows.length) return;
+  const headers = Object.keys(rows[0]);
+  // Build simple HTML table for Excel-compatible export
+  let html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body><table border="1">';
+  html += '<tr style="background:#162032;color:#a0d7d1;font-weight:bold;">'
+        + headers.map(h=>`<th>${h}</th>`).join('') + '</tr>';
+  rows.forEach((r,idx)=>{
+    const bg=idx%2===0?'#0b0f18':'#111827';
+    html+=`<tr style="background:${bg};">` + headers.map(h=>`<td>${r[h]??''}</td>`).join('') + '</tr>';
+  });
+  html+='</table></body></html>';
+  const blob=new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='Children_Onboarding_Export.xls'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// FACILITY COORDINATES — district-centred, jitter-spread (Puntland/Somalia)
+// ════════════════════════════════════════════════════════════════
+let FACILITY_COORDS = {
+  'Balibusle Health Center': [6.7654, 47.4596],
+  'Beyr Health Center': [6.7874, 47.4376],
+  'Harfo Hospital': [6.7654, 47.4156],
+  'Saalama Health Center': [6.7434, 47.4376],
+  'Bursalah Health Center': [8.0022, 47.9951],
+  'Shaafici Health Center': [8.0022, 47.9511],
+  'Ceeldahir Health Center': [10.521, 50.0661],
+  'Armo Health Center': [10.521, 50.0221],
+  'Dharoor Health Center': [10.2714, 50.2589],
+  'Iskushuban District Hospital': [10.29232, 50.2437],
+  'Iskushuban Health Center': [10.28433, 50.2191],
+  'Timirshe Health Center': [10.25847, 50.2191],
+  'Xariiro Health Center': [10.25048, 50.2437],
+  'Kobdhexaad Health Center': [9.8204, 49.522],
+  'Dr.Yasin Health Center': [9.499, 49.1171],
+  'Kaambo Health Center': [9.51193, 49.1129],
+  'Qardho General Hospital': [9.51992, 49.1019],
+  'Shaxda Health Center': [9.51992, 49.0883],
+  'Sheerbi Health Center': [9.51193, 49.0773],
+  'Xidda Health Center': [9.499, 49.0731],
+  'Yako Health Center': [9.48607, 49.0773],
+  'Gaan Libah Health Center': [9.47808, 49.0883],
+  'Shimbiraale Health Center': [9.47808, 49.1019],
+  'Xingood Health Center': [9.48607, 49.1129],
+  'Rako Referral Hospital': [9.3044, 49.2983],
+  'Waaciye District Hospital': [9.2178, 49.618],
+  'Waaciye Health Center': [9.2178, 49.574],
+  'Beldaaje Health Center': [11.2836, 49.2056],
+  'Central Ugasyasin Health Center': [11.3056, 49.1836],
+  'Horseed Health Center': [11.2836, 49.1616],
+  'Shabeele Health Center': [11.2616, 49.1836],
+  'Ufain Health Center': [9.8204, 49.522],
+  'Cawaale Health Center': [7.9986, 48.0132],
+  'Galdogob Hospital': [7.9986, 47.9692],
+  'Galkayo Central Health Center': [6.7654, 47.4596],
+  'Garsoor Health Center': [6.78445, 47.4266],
+  'Horumar Health Center': [6.74635, 47.4266]
+};
+
+// ════════════════════════════════════════════════════════════════
+// MAP STATE
+// ════════════════════════════════════════════════════════════════
+var _leafletMap  = null;
+var _mapMarkers  = [];
+var _mapLegend   = null;
+var _mapInited   = false;
+
+var MAP_RCOL = { Mudug:'#ff7b7b', Bari:'#4ecdc4', Karkaar:'#ffe66d', Banadir:'#60a5fa' };
+var MAP_PBDR = { 'GCC/CHIC':'#a78bfa', 'IDRF-PL':'#f95f62', 'GCC/CHIC - Banadir':'#38bdf8' };
+
+function _initLeafletStyles() {
+  if (document.getElementById('_leaflet_dark_css')) return;
+  var s = document.createElement('style');
+  s.id = '_leaflet_dark_css';
+  s.textContent = [
+    '.dark-popup .leaflet-popup-content-wrapper{background:#162032;border:1px solid #1e2d45;border-radius:10px;box-shadow:0 8px 32px #00000099;color:#e8f0fe;}',
+    '.dark-popup .leaflet-popup-tip{background:#162032;}',
+    '.dark-popup .leaflet-popup-close-button{color:#7a8fb5!important;}',
+    '.leaflet-tooltip{background:#162032!important;border:1px solid #1e2d45!important;color:#e8f0fe!important;font-size:11px!important;border-radius:6px!important;box-shadow:0 4px 12px #00000077!important;}',
+    '.leaflet-control-zoom a{background:#162032!important;color:#e8f0fe!important;border-color:#1e2d45!important;}',
+    '.leaflet-control-zoom a:hover{background:#1e2d45!important;}',
+    '.leaflet-bar{border:1px solid #1e2d45!important;}',
+    '.leaflet-control-attribution{background:rgba(22,32,50,.85)!important;color:#7a8fb5!important;font-size:10px;}',
+    '.leaflet-control-attribution a{color:#a0d7d1!important;}',
+    '.dpst{background:#1a2840;border-radius:6px;padding:6px 8px;text-align:center;flex:1;}',
+    '.dpst .dsv{font-size:14px;font-weight:900;}',
+    '.dpst .dsl{font-size:9px;color:#7a8fb5;text-transform:uppercase;letter-spacing:.05em;}'
+  ].join('');
+  document.head.appendChild(s);
+}
+
+function _buildLeafletMap() {
+  if (_mapInited) return;
+  if (typeof L === 'undefined') { setTimeout(_buildLeafletMap, 200); return; }
+  var el = document.getElementById('facilityMap');
+  if (!el || el.offsetHeight < 10) { setTimeout(_buildLeafletMap, 200); return; }
+  _initLeafletStyles();
+  _leafletMap = L.map('facilityMap', { center:[8.8,49.0], zoom:6, zoomControl:true });
+  var carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains:'abcd', maxZoom:19
+  });
+  var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',maxZoom:19
+  });
+  carto.addTo(_leafletMap);
+  carto.once('tileerror', function(){ _leafletMap.removeLayer(carto); osm.addTo(_leafletMap); });
+  _mapInited = true;
+  _leafletMap.invalidateSize();
+  renderMap();
+}
+
+function renderMap() {
+  if (typeof L === 'undefined') return;
+  if (!_mapInited) { _buildLeafletMap(); return; }
+  var mIdx = S.month === 'All' ? null : parseInt(S.month);
+  var fc = getFiltered('child');
+  var fg = getFiltered('carer');
+
+  var facData = [];
+  for (var i=0; i<fc.length; i++) {
+    var r = fc[i];
+    var cg = null;
+    for (var j=0; j<fg.length; j++) { if (fg[j].facility===r.facility){ cg=fg[j]; break; } }
+    if (!cg) cg = {v:[0,0,0,0]};
+    var childTot  = getVal(r, mIdx);
+    var carerTot  = getVal(cg, mIdx);
+    var svcVol    = childTot + carerTot;
+    var coords    = FACILITY_COORDS[r.facility];
+    if (coords) facData.push({
+      facility:r.facility, project:r.project, region:r.region,
+      district:r.district, childTot:childTot, carerTot:carerTot,
+      svcVol:svcVol, coords:coords
+    });
+  }
+
+  // Remove old markers
+  for (var k=0; k<_mapMarkers.length; k++) _leafletMap.removeLayer(_mapMarkers[k]);
+  _mapMarkers = [];
+
+  if (!facData.length) return;
+
+  var maxVol = 1;
+  for (var i=0; i<facData.length; i++) if (facData[i].svcVol>maxVol) maxVol=facData[i].svcVol;
+
+  for (var i=0; i<facData.length; i++) {
+    var d = facData[i];
+    var radius = 7 + (d.svcVol/maxVol)*33;
+    var fill   = MAP_RCOL[d.region]  || '#a0d7d1';
+    var border = MAP_PBDR[d.project] || '#ffffff';
+    var mLabel = mIdx!==null ? MONTHS[mIdx] : 'Dec 2025 – Mar 2026';
+
+    (function(d, radius, fill, border, mLabel){
+      var circle = L.circleMarker(d.coords, {
+        radius:radius, fillColor:fill, color:border,
+        weight:2.2, opacity:1, fillOpacity:0.78
+      });
+      circle.bindPopup(
+        '<div style="min-width:200px;font-family:Segoe UI,sans-serif;">' +
+        '<div style="font-size:13px;font-weight:800;color:'+fill+';margin-bottom:4px;">'+d.facility+'</div>' +
+        '<div style="font-size:11px;color:#bccde8;">&#128205; <b>'+d.district+'</b> &nbsp;&middot;&nbsp; <span style="color:'+fill+'">'+d.region+'</span></div>' +
+        '<div style="font-size:11px;color:#bccde8;">&#127991; <span style="color:'+border+';">'+d.project+'</span></div>' +
+        '<div style="font-size:10px;color:#7a8fb5;margin-top:2px;">'+mLabel+'</div>' +
+        '<div style="margin-top:10px;border-top:1px solid #1e2d45;padding-top:8px;">' +
+          '<div style="font-size:12px;margin-bottom:5px;">&#128202; Children + Caregivers = <b style="color:#f5c842;">'+d.svcVol.toLocaleString()+'</b></div>' +
+          '<div style="font-size:11px;color:#bccde8;margin-bottom:3px;">&#128118; Children = <b style="color:#a0d7d1;">'+d.childTot.toLocaleString()+'</b></div>' +
+          '<div style="font-size:11px;color:#bccde8;">&#129330; Caregivers = <b style="color:#5fbfb8;">'+d.carerTot.toLocaleString()+'</b></div>' +
+        '</div></div>',
+        {maxWidth:270, className:'dark-popup'}
+      );
+      circle.bindTooltip(
+        '<b>'+d.facility+'</b>'+
+        '<br>&#128202; Children + Caregivers = <b>'+d.svcVol.toLocaleString()+'</b>'+
+        '<br>&#128118; Children = <b style="color:#a0d7d1;">'+d.childTot.toLocaleString()+'</b>'+
+        '<br>&#129330; Caregivers = <b style="color:#5fbfb8;">'+d.carerTot.toLocaleString()+'</b>',
+        {permanent:false,direction:'top',offset:[0,-radius-2]});
+      circle.on('click', function(){
+        var sel=document.getElementById('selFacility');
+        if(sel){ sel.value=d.facility; applyFilters(); }
+        showDrillPanel('facility',d.facility);
+      });
+      circle.addTo(_leafletMap);
+      _mapMarkers.push(circle);
+    })(d, radius, fill, border, mLabel);
+  }
+
+  // Fit bounds
+  var latlngs = [];
+  for (var k=0;k<_mapMarkers.length;k++) latlngs.push(_mapMarkers[k].getLatLng());
+  if (latlngs.length) _leafletMap.fitBounds(L.latLngBounds(latlngs),{padding:[40,40],maxZoom:8});
+  _leafletMap.invalidateSize();
+
+  // Legend
+  if (_mapLegend) _leafletMap.removeControl(_mapLegend);
+  _mapLegend = L.control({position:'bottomright'});
+  _mapLegend.onAdd = function(){
+    var div = L.DomUtil.create('div','map-legend');
+    var seen = [];
+    for(var i=0;i<facData.length;i++) if(seen.indexOf(facData[i].region)<0) seen.push(facData[i].region);
+    var rows = '<span class="leg-title">&#128507; Legend</span>';
+    rows += '<span class="leg-sep">Region (fill colour)</span>';
+    for(var i=0;i<seen.length;i++){
+      rows+='<div class="leg-row"><div class="leg-dot" style="background:'+
+        (MAP_RCOL[seen[i]]||'#aaa')+'"></div>'+seen[i]+'</div>';
+    }
+    rows+='<span class="leg-sep">Project (border)</span>';
+    var seenProj = [];
+    for(var p=0;p<facData.length;p++) if(seenProj.indexOf(facData[p].project)<0) seenProj.push(facData[p].project);
+    for(var p=0;p<seenProj.length;p++) {
+      rows+='<div class="leg-row"><div class="leg-dot" style="border:2.5px solid '+(MAP_PBDR[seenProj[p]]||'#ffffff')+';background:transparent;"></div>'+seenProj[p]+'</div>';
+    }
+    rows+='<span class="leg-sep">Bubble = Volume</span>';
+    rows+='<div class="leg-row" style="gap:5px;"><div style="width:10px;height:10px;border-radius:50%;border:1px solid #a0d7d1;background:#a0d7d140;flex-shrink:0;"></div><span>Low</span></div>';
+    rows+='<div class="leg-row" style="gap:5px;"><div style="width:22px;height:22px;border-radius:50%;border:1px solid #a0d7d1;background:#a0d7d140;flex-shrink:0;"></div><span>Medium</span></div>';
+    rows+='<div class="leg-row" style="gap:5px;"><div style="width:36px;height:36px;border-radius:50%;border:1px solid #a0d7d1;background:#a0d7d140;flex-shrink:0;"></div><span>High</span></div>';
+    div.innerHTML = rows;
+    return div;
+  };
+  _mapLegend.addTo(_leafletMap);
+
+  // Title
+  var mT=document.getElementById('mapTitle');
+  if(mT){
+    var mLbl=mIdx!==null?MONTHS[mIdx]:'All Months';
+    var pLbl=S.project!=='All'?' · '+S.project:'';
+    mT.textContent='\u{1F5FA} Facility Locations — Service Volume ('+mLbl+')'+pLbl;
+  }
+}
+
+window.addEventListener('resize', function(){
+  if(_leafletMap) setTimeout(function(){ _leafletMap.invalidateSize(); }, 100);
+});
+
+
+// ════════════════════════════════════════════════════════════════
+// MASTER RENDER
+// ════════════════════════════════════════════════════════════════
+function renderAll(){
+  renderKPIs();
+  renderTrend();
+  renderDonut();
+  renderStack();
+  renderUsage();
+  renderProject();
+  renderMoM();
+  renderFacBar();
+  renderHeatmap();
+  renderTable();
+  renderMap();
+}
+
+// INIT
+window.addEventListener('load', async function () {
+  try {
+    await loadLiveData();
+  } catch (err) {
+    console.error('Live sheet load failed:', err);
+    setLiveStatus('LIVE SHEET · Offline fallback');
+    cascadeSlicers();
+    updateBreadcrumb();
+    renderAll();
+  }
+
+  setTimeout(function(){
+    _buildLeafletMap();
+    if (_leafletMap) _leafletMap.invalidateSize();
+    renderMap();
+  }, 200);
+});
+</script>
+</body>
+</html>
